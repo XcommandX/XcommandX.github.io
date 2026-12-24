@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>逐星计划 · ORBIT LAB</title><style>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Lab · ORBIT LAB</title><style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 :root{--light:#f4f9ff;--sub:#a8bfdc;--cyan:#56efcc;--edge:#395576;--low:#12223a;--orange:#ffab38;--side:clamp(238px,21.2vw,328px);--pad:clamp(18px,2.5vw,48px);--gap:clamp(12px,2.3vh,28px)}
 body{margin:0;background:#091426;color:var(--light);font:15px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;overflow:hidden;touch-action:manipulation}
@@ -128,45 +128,45 @@ header{height:54px;padding:0 12px}.brand{font-size:17px;gap:4px}.brand small,.to
 #right{top:58px;height:auto}#right .panel{max-width:27vw}#left .row{flex-direction:column}
 #tele,#fuel{top:59px!important;width:23vw!important}#controls{grid-template-columns:repeat(4,1fr) 1.3fr 1fr 1.3fr}#stage,#back{grid-column:span 1}#flight.mapping #info{top:62px;right:6px;left:auto;transform:none}#flight.mapping #fuel{display:none}
 }
-</style></head><body>
+</style><style>button{letter-spacing:normal!important}#nav button{font-size:12px}#ready{font-size:11px}</style></head><body>
 <canvas id="world"></canvas>
-<header><div class="brand"><canvas id="logo" width="48" height="48"></canvas><div>逐星计划<small>ORBIT LAB</small></div></div>
-<nav id="nav"><button class="on" data-act="garage" aria-label="组装车间">@tool<span>组装车间</span></button><button data-act="missions" aria-label="任务中心">@flag<span>任务中心</span></button><button data-act="logs" aria-label="飞行记录">@list<span>飞行记录</span></button></nav>
-<div class="tools" id="tools"><button data-act="help" aria-label="操作指南">@book<span>操作指南</span></button><i></i><button id="full" data-act="full" aria-label="全屏">@full</button></div>
-<div class="flex" id="flightHead" hidden><time id="tick"></time><button class="minor" id="speed" data-act="speed"></button><button class="minor" data-act="pause" aria-label="暂停">@pause</button></div></header>
+<header><div class="brand"><canvas id="logo" width="48" height="48"></canvas><div>Orbit Lab<small>ORBIT LAB</small></div></div>
+<nav id="nav"><button class="on" data-act="garage" aria-label="Workshop">@tool<span>Workshop</span></button><button data-act="missions" aria-label="Missions">@flag<span>Missions</span></button><button data-act="logs" aria-label="Flight log">@list<span>Flight log</span></button></nav>
+<div class="tools" id="tools"><button data-act="help" aria-label="Guide">@book<span>Guide</span></button><i></i><button id="full" data-act="full" aria-label="Fullscreen">@full</button></div>
+<div class="flex" id="flightHead" hidden><time id="tick"></time><button class="minor" id="speed" data-act="speed"></button><button class="minor" data-act="pause" aria-label="Pause">@pause</button></div></header>
 <main id="build">
-<aside class="panel" id="left"><div class="title"><div class="flex">@box 火箭组件</div><button data-act="reset">@reset 重置</button></div><div id="parts"></div><div class="flex" id="scheme"><button data-act="preset"><span class="flex">@layers <span id="model"></span></span>@down</button></div></aside>
-<aside id="right"><section class="panel" id="task"><div class="title"><div class="flex">@flag 当前任务</div><button data-act="missions">切换 @right</button></div><div class="mission"><canvas id="badge" width="64" height="64"></canvas><div><small id="num"></small><b id="goal"></b></div></div><div id="objective"></div></section>
-<section class="panel" id="stats"><div class="title"><div class="flex">@gauge 性能参数</div></div><div class="sep"></div><div id="numbers"></div></section></aside>
-<div id="ready" class="flex"><b class="good flex" id="status"></b><span>海岬发射场 · 01</span></div>
-<div id="launcher"><button class="toggle" id="toggle" data-act="toggle"><span class="flex">@cpu 自动驾驶</span><i class="switch"></i></button><button class="primary" id="launch" data-act="launch">@rocket <span id="launchText">点火发射</span> <kbd>SPACE</kbd></button></div>
+<aside class="panel" id="left"><div class="title"><div class="flex">@box Parts</div><button data-act="reset">@reset Reset</button></div><div id="parts"></div><div class="flex" id="scheme"><button data-act="preset"><span class="flex">@layers <span id="model"></span></span>@down</button></div></aside>
+<aside id="right"><section class="panel" id="task"><div class="title"><div class="flex">@flag Mission</div><button data-act="missions">Change @right</button></div><div class="mission"><canvas id="badge" width="64" height="64"></canvas><div><small id="num"></small><b id="goal"></b></div></div><div id="objective"></div></section>
+<section class="panel" id="stats"><div class="title"><div class="flex">@gauge Performance</div></div><div class="sep"></div><div id="numbers"></div></section></aside>
+<div id="ready" class="flex"><b class="good flex" id="status"></b><span>Cape Launch Site · 01</span></div>
+<div id="launcher"><button class="toggle" id="toggle" data-act="toggle"><span class="flex">@cpu Autopilot</span><i class="switch"></i></button><button class="primary" id="launch" data-act="launch">@rocket <span id="launchText">Launch</span> <kbd>SPACE</kbd></button></div>
 </main>
 <main id="flight" hidden>
-<section class="panel" id="tele"><div class="title">飞行遥测</div><div id="measures"></div></section>
-<section class="panel" id="fuel"><div class="title">剩余燃料</div><div id="levels"></div></section>
-<div id="info"><div id="target"></div><div id="hint"></div><button id="finish" data-act="finish">完成任务 ›</button></div>
+<section class="panel" id="tele"><div class="title">Telemetry</div><div id="measures"></div></section>
+<section class="panel" id="fuel"><div class="title">Fuel</div><div id="levels"></div></section>
+<div id="info"><div id="target"></div><div id="hint"></div><button id="finish" data-act="finish">Finish ›</button></div>
 <div id="tip"></div>
-<div id="controls"><button class="control" data-act="map" id="map">轨道图</button><button class="control" data-act="auto" id="pilot">自动驾驶</button><button class="control" id="ccw" aria-label="向左转">@ccw</button><button class="control" id="cw" aria-label="向右转">@cw</button>
-<label id="gasWrap"><small id="percent">油门</small><input id="gas" type="range" min="0" max="100" value="100"></label>
-<button class="control" data-act="back" id="back">返航</button><button class="control" data-act="stage" id="stage">分级</button>
+<div id="controls"><button class="control" data-act="map" id="map">Map</button><button class="control" data-act="auto" id="pilot">Autopilot</button><button class="control" id="ccw" aria-label="Left">@ccw</button><button class="control" id="cw" aria-label="Right">@cw</button>
+<label id="gasWrap"><small id="percent">Throttle</small><input id="gas" type="range" min="0" max="100" value="100"></label>
+<button class="control" data-act="back" id="back">Return</button><button class="control" data-act="stage" id="stage">Stage</button>
 </div></main>
 <div id="shade" hidden><section id="dialog" class="panel" role="dialog" aria-modal="true"></section></div>
 <script>
 const R=300000, G=9.81, mu=R*R*G, rad=Math.PI/180, dt=1/60, clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 const parts=[
-[['晨星返回舱',1.3],['飞燕轻型舱',.85],['信标卫星舱',1.85]],
-[['曙光上面级',.55,2.7,76,3350],['远航上面级',1,5,119,3550],['无上面级',0,0,0,1]],
-[['标准贮箱',1.15,10],['加长贮箱',1.9,17],['短型贮箱',.7,5]],
-[['雷霆引擎',1.8,0,355,2760],['苍穹引擎',2.6,0,525,2540],['微光引擎',.9,0,182,3100]],
-[['双联助推器',1.2,5,255,2310],['重型助推器',2.2,10,465,2420],['无助推器',0,0,0,1]]
+[['Morningstar',1.3],['Swift',.85],['Beacon',1.85]],
+[['Dawn',.55,2.7,76,3350],['Voyager',1,5,119,3550],['None',0,0,0,1]],
+[['Standard',1.15,10],['Extended',1.9,17],['Short',.7,5]],
+[['Thunder',1.8,0,355,2760],['Sky',2.6,0,525,2540],['Glimmer',.9,0,182,3100]],
+[['Twin',1.2,5,255,2310],['Heavy',2.2,10,465,2420],['None',0,0,0,1]]
 ]
-const presets=[['启明星一号',0,0,0,0,0],['风隼二号',1,2,2,0,2],['天舟三号',2,1,1,1,1],['远征四号',1,1,1,0,1]]
+const presets=[['Venus I',0,0,0,0,0],['Falcon II',1,2,2,0,2],['Argo III',2,1,1,1,1],['Odyssey IV',1,1,1,0,1]]
 const missions=[
-['冲出大气层','飞至 50 km 高空，安全回收返回舱。',0],
-['环绕蓝星','建立近地点不低于 50 km 的闭合轨道。',0],
-['星网部署','携带信标卫星舱，在近地点 ≥ 100 km 的轨道释放卫星。',2],
-['深空往返','抵达 800 km 高空并安全返回蓝星。',3],
-['星际远征','飞出大气层并沿逃逸轨道离开蓝星。',3]]
+['Beyond the Sky','Reach 50 km altitude, recover the capsule safely. ',0],
+['Blue Orbit','Enter an orbit with periapsis above 50 km  . ',0],
+['Starlink','Carry the Beacon payload, deploy at periapsis ≥ 100 km  or higher. ',2],
+['Deep Return','Reach 800 km and return safely. ',3],
+['Interstellar','Escape the atmosphere on an outbound trajectory. ',3]]
 function create(config,id,auto=true){
  const [p,u,t,e,b]=config.map((n,i)=>parts[i][n])
  const dry=p[1]+u[1]+t[1]+e[1],mass=dry+u[2]+t[2]+b[1]+b[2],thrust=b[3]+e[3]
@@ -181,16 +181,16 @@ function orbit(s){
 }
 function eventMsg(s,str){s.msg=str;s.event=s.time}
 function separate(s){
- if(s.boost){s.boost=false;s.bf=0;eventMsg(s,'助推器已分离')}
- else if(s.stage){s.stage=s.stage===2&&s.u[2]?1:0;eventMsg(s,s.stage?'上面级已就绪':'返回舱已分离');if(!s.stage)s.gas=0}
+ if(s.boost){s.boost=false;s.bf=0;eventMsg(s,'Boosters detached')}
+ else if(s.stage){s.stage=s.stage===2&&s.u[2]?1:0;eventMsg(s,s.stage?'Upper stage ready':'Capsule separated');if(!s.stage)s.gas=0}
 }
 function safe(s){return s.h<=5000&&s.y<0&&s.v<320}
 function deploy(s){
- if(!s.stage&&!s.chute&&safe(s)){s.chute=true;eventMsg(s,'降落伞已展开')}
+ if(!s.stage&&!s.chute&&safe(s)){s.chute=true;eventMsg(s,'Chute deployed')}
 }
 function stable(s,h=50000){return s.pe>=h&&isFinite(s.ap)&&s.h>=50000}
 function release(s){
- if(s.config[0]===2&&!s.sat&&stable(s,100000)){s.sat=true;eventMsg(s,'信标卫星已部署')}
+ if(s.config[0]===2&&!s.sat&&stable(s,100000)){s.sat=true;eventMsg(s,'Beacon deployed')}
 }
 function steer(s,deg){
  s.a+=clamp((((deg-s.a)%360)+540)%360-180,-65*dt,65*dt)
@@ -201,20 +201,20 @@ function guide(s){
  if(s.boost&&s.bf<=0)separate(s)
  if(s.stage===2&&s.tf<=0&&!s.boost)separate(s)
  if(s.stage===1&&s.uf<=0)separate(s)
- if(!s.stage){s.gas=0;steer(s,0);if(h<1100)deploy(s);s.hint=s.chute?'伞降回收':y>0?'惯性上升':'自由下降';return}
+ if(!s.stage){s.gas=0;steer(s,0);if(h<1100)deploy(s);s.hint=s.chute?'Chute descent':y>0?'Coasting up':'Free fall';return}
  s.gas=0
  if(s.back){
    if(pe>3000||ap===Infinity&&y>0){
      let a=Math.atan2(-x,-y)/rad;steer(s,a)
      if(Math.cos((a-s.a)*rad)>.997)s.gas=1
-     s.hint='逆推离轨'
-   }else{steer(s,0);s.hint='准备再入';if(h<48000&&y<0)separate(s)}
+     s.hint='Deorbit burn'
+   }else{steer(s,0);s.hint='Reentry';if(h<48000&&y<0)separate(s)}
  }else if(orb){
    if(stable(s,high?100000:50000)){
-     s.hold=true;steer(s,90);s.hint='轨道保持';if(high)release(s)
+     s.hold=true;steer(s,90);s.hint='Orbit hold';if(high)release(s)
    }else if(s.hold||ap===Infinity){s.back=true}
    else if(!s.coast&&(ap<target||h<26500)){
-     steer(s,clamp((h-1800)/22500,0,1)*60);s.gas=1;s.hint=s.a>1?'重力转弯':'垂直爬升'
+     steer(s,clamp((h-1800)/22500,0,1)*60);s.gas=1;s.hint=s.a>1?'Gravity turn':'Climb'
    }else{
      s.coast=true
      let vc=Math.sqrt(mu/(R+h)),acc=(s.stage===1?s.u[3]:s.e[3])/getMass(s)
@@ -223,15 +223,15 @@ function guide(s){
      if(y<Math.max(4,ay*burn*.45))s.circular=true
      let angle=90+clamp(y*.36,-35,35)
      steer(s,s.circular?angle:90)
-     s.hint=s.circular?'加速入轨':'滑行至远地点'
+     s.hint=s.circular?'Orbit burn':'Coasting'
      if(s.circular)s.gas=1
    }
  }else{
    steer(s,0)
    if(id===4?s.win:ap>=(id===3?835000:64000)){
-     s.hint=id===4?'逃逸飞行':'惯性上升'
+     s.hint=id===4?'Escaping':'Coasting up'
      if(id!==4&&h>49000)separate(s)
-   }else{s.gas=1;s.hint='垂直爬升'}
+   }else{s.gas=1;s.hint='Climb'}
  }
 }
 function getMass(s){return s.p[1]+(s.stage?s.u[1]+s.uf:0)+(s.stage===2?s.t[1]+s.e[1]+s.tf:0)+(s.boost?s.b[1]+s.bf:0)-(s.sat?.6:0)}
@@ -594,13 +594,13 @@ function drawMap(s){
  c.strokeStyle=mint;c.lineWidth=2;c.stroke()
  }
  let a=Math.atan2(ey,ex)
- for(let [val,angle,name,col] of [[s.ap,Math.abs(s.x)<2?0:a+Math.PI,'远',gold],[s.pe,a,'近',mint]]){
+ for(let [val,angle,name,col] of [[s.ap,Math.abs(s.x)<2?0:a+Math.PI,'Ap',gold],[s.pe,a,'Pe',mint]]){
  if(val<0||!isFinite(val))continue
  let [x,y]=point(angle,R+val)
  disk(Math.round(x),Math.round(y),4,col);label(name+' '+(val/1000).toFixed(1)+' km',x,y+(y<0?-12:22),col)
  }
  disk(Math.round(pos[0]),Math.round(pos[1]),6,light);disk(Math.round(pos[0]),Math.round(pos[1]),3,orange)
- label('蓝 星',0,4);c.restore()
+ label('Blue Star',0,4);c.restore()
 }
 
 const icons={
@@ -616,7 +616,7 @@ cpu:'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19
 pause:'M8 5v14M16 5v14',ccw:'M4 10a8 8 0 1 1 1 7M4 4v6h6',cw:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',close:'M5 5l14 14M5 19 19 5'}
 function svg(key){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
 document.querySelectorAll('button,.title .flex').forEach(el=>{if(el.innerHTML.includes('@'))el.innerHTML=el.innerHTML.replace(/@(\w+)/g,(_,k)=>svg(k))})
-const categories=['指令舱','上面级','燃料箱','主发动机','助推器'],stripes=['#66cfff','#68e0be','#ffb341','#ff835a','#a38bfd']
+const categories=['Capsule','Upper stage','Tank','Engine','Boosters'],stripes=['#66cfff','#68e0be','#ffb341','#ff835a','#a38bfd']
 let cfg=presets[0].slice(1),id=0,auto=true,build=true,s,mapOn=false,start=0,mode='',historyList=[],volatile=false,rate=1,autoSpeed=true,keys={},last=0,unspent=0,lastRender=0,selectedPart=0
 const speeds=[1,2,5,10,25,50,100],put=(k,t)=>{$(k).textContent=t},show=(k,v)=>$(k).hidden=!v
 try{historyList=JSON.parse(localStorage.getItem('orbit-lab-log-v1')||'[]');if(!Array.isArray(historyList))historyList=[]}catch{volatile=true}
@@ -632,17 +632,17 @@ function garage(){
  $('parts').innerHTML=cfg.map((n,i)=>'<button class="row" style="--stripe:'+stripes[i]+'" data-act="part'+i+'"><canvas width="52" height="52"></canvas><span><small>'+categories[i]+'</small>'+parts[i][n][0]+'</span>'+svg('right')+'</button>').join('')
  $('parts').querySelectorAll('canvas').forEach((el,i)=>partArt(el,i,cfg[i]))
  let preset=presets.find(p=>p.slice(1).join()==cfg.join())
- put('model',preset?preset[0]:'自定义火箭')
+ put('model',preset?preset[0]:'Custom')
  put('num','MISSION   '+num(id+1));put('goal',missions[id][0]);put('objective',missions[id][1]);patch($('badge'),id)
- $('numbers').innerHTML=stat('起飞质量',s.mass.toFixed(1),'t')+stat('起飞推力',s.thrust,'kN')+stat('推重比',s.twr.toFixed(2),'',s.twr>1?'good':'bad')+stat('速度增量',Math.round(s.dv).toLocaleString('en-US'),'m/s')+stat('分级数',1+Number(s.boost)+Number(!!s.u[2]),'级')
+ $('numbers').innerHTML=stat('Mass',s.mass.toFixed(1),'t')+stat('Thrust',s.thrust,'kN')+stat('TWR',s.twr.toFixed(2),'',s.twr>1?'good':'bad')+stat('Delta-v',Math.round(s.dv).toLocaleString('en-US'),'m/s')+stat('Stages',1+Number(s.boost)+Number(!!s.u[2]),' stages')
  $('toggle').classList.toggle('active',auto);$('toggle').setAttribute('aria-pressed',auto)
  $('status').className='flex '+(valid()?'good':'bad')
- $('status').innerHTML='<i class="dot"></i>'+(valid()?'准备就绪':'检查配置')
+ $('status').innerHTML='<i class="dot"></i>'+(valid()?'Ready':'Check setup')
  $('launch').disabled=!valid()
- put('launchText',valid()?'点火发射':s.twr<=1?'推重比不足':'需信标卫星舱')
+ put('launchText',valid()?'Launch':s.twr<=1?'Low TWR':'Beacon required')
 }
 function modal(title,html,type='dialog',locked=false){
- mode=type;keys={};show('shade',true);$('dialog').innerHTML='<div class="title">'+title+(locked?'':'<button data-act="close" aria-label="关闭">'+svg('close')+'</button>')+'</div>'+html;$('dialog').scrollTop=0
+ mode=type;keys={};show('shade',true);$('dialog').innerHTML='<div class="title">'+title+(locked?'':'<button data-act="close" aria-label="Close">'+svg('close')+'</button>')+'</div>'+html;$('dialog').scrollTop=0
 }
 function closeModal(){mode='';show('shade',false);last=performance.now();keys={}}
 function choice(a,n,d,selected=false,pic=false){
@@ -650,23 +650,23 @@ function choice(a,n,d,selected=false,pic=false){
 }
 function partMenu(i){
  selectedPart=i
- modal('选择'+categories[i],parts[i].map(([name,m,f,t,isp],n)=>{
- let detail=m?'干质量 '+m+' t':'不安装'
- if(f)detail+=' · 燃料 '+f+' t'
+ modal('Select'+categories[i],parts[i].map(([name,m,f,t,isp],n)=>{
+ let detail=m?'Dry mass '+m+' t':'None'
+ if(f)detail+=' · Fuel '+f+' t'
  if(t)detail+=' · '+t+' kN'
- if(i===0)detail+=[' · 标准回收舱',' · 减轻起飞负担',' · 可部署卫星'][n]
- if(i===3)detail+=' · 排气速度 '+isp+' m/s'
+ if(i===0)detail+=[' · Recovery capsule',' · Lightweight',' · Satellite payload'][n]
+ if(i===3)detail+=' · Exhaust speed '+isp+' m/s'
  let a=cfg.slice();a[i]=n;let q=create(a,id)
- return choice('choose'+n,name,detail+'<br>推重比 '+q.twr.toFixed(2)+'　Δv '+Math.round(q.dv)+' m/s',cfg[i]===n,true)
+ return choice('choose'+n,name,detail+'<br>TWR '+q.twr.toFixed(2)+'　Δv '+Math.round(q.dv)+' m/s',cfg[i]===n,true)
  }).join(''))
  $('dialog').querySelectorAll('canvas').forEach((e,n)=>partArt(e,i,n))
 }
 function missionMenu(){
- modal('任务中心','<p>选择任务会装载推荐火箭，仍可自由更换组件。</p>'+missions.map(([n,d],j)=>choice('mission'+j,num(j+1)+'　'+n+(historyList.some(h=>h.id===j&&h.win)?'　✓':''),d,id===j,true)).join(''))
+ modal('Missions','<p>Each mission loads a recommended rocket, you can still change parts. </p>'+missions.map(([n,d],j)=>choice('mission'+j,num(j+1)+'　'+n+(historyList.some(h=>h.id===j&&h.win)?'　✓':''),d,id===j,true)).join(''))
  $('dialog').querySelectorAll('canvas').forEach((e,n)=>patch(e,n))
 }
 function help(){
- modal('飞行手册','<b class="good">01　从第一次点火开始</b><p>选择任务和部件。推重比必须大于 1 才能离地。Δv 表示理想速度增量，数值越高，可用于变轨的余量越大。首次建议打开自动驾驶，点火后观察分级与开伞。</p><b class="good">02　接管火箭</b><p>长按左右旋转键或 A / D 转向。W / S 或滑条调油门，X 关机，Z 全推力。手动操作会接管飞行。固体助推器点燃后持续燃烧。空格逐次分离助推器、主级与上面级，最后只留下返回舱。</p><b class="good">03　飞到 50 km 再回来</b><p>首飞竖直上升，预测远地点到 65 km 左右时关闭油门，抛掉助推器。飞出大气层后分离至返回舱。下降到 5 km 以下且速度低于 320 m/s 时按空格开伞。仅返回舱且落地速度不超过 10 m/s 可安全回收。</p><b class="good">04　建立轨道</b><p>离地约 2 km 后向右转，到 25 km 时倾角约 60°。远地点超过 90 km 后关机滑行，接近远地点时转到 90° 水平加速，直到近地点升至大气层外。按 M 查看忽略阻力和推力的轨道预测。卫星任务要求近地点至少 100 km，满足后点击部署。稳定入轨后可结算或点返航自动逆推。</p><b class="good">05　时间控制</b><p>右上角切换时间倍率。自动驾驶默认自动调速，点击倍率可切换为固定速度。P 或 Esc 暂停，可重新发射或返回车间。飞行记录仅保存在当前浏览器中。</p>')
+ modal('Flight manual','<b class="good">01　First launch</b><p>Pick a mission and parts. TWR must exceed 1 for liftoff. Δv is ideal delta-v, higher values, allow more maneuvers. Try autopilot first, watch staging and chute deployment. </p><b class="good">02　Take control</b><p>Hold the turn buttons or A / D to steer. W / S or use the slider for throttle, X Cutoff, Z Full thrust. Manual input overrides autopilot. Solid boosters burn until empty. Press Space to drop boosters, then the main and upper stages, leaving the capsule. </p><b class="good">03　Fly to 50 km and back</b><p>Launch vertically, at a predicted apoapsis of 65 km cut throttle, drop boosters. separate the capsule above the atmosphere. Below 5 km and slower than 320 m/s press Space for the chute. Land the capsule at or below 10 m/s to recover safely. </p><b class="good">04　Orbit</b><p>At about 2 km turn right, By 25 km aim for 60°. When apoapsis exceeds 90 km cut thrust and coast, Near apoapsis turn to 90° accelerate horizontally, until periapsis clears the atmosphere. Press M for a prediction without thrust or drag. Satellite missions require periapsis above 100 km, then select Deploy. In orbit finish or select Return to deorbit. </p><b class="good">05　Time controls</b><p>Change time warp at top right. Autopilot adjusts warp, select a fixed speed to override. P or Esc Pause, to relaunch or return to the workshop. Logs stay in this browser. </p>')
 }
 function launch(){
  debris=[];closeModal();s=create(cfg,id,auto);build=false;start=performance.now()/1000;rate=auto?2:1;mapOn=false;autoSpeed=auto;unspent=0
@@ -675,25 +675,25 @@ function launch(){
  put('target',missions[id][0]);refresh()
 }
 function pause(){
- if(!build&&!mode)modal('飞行暂停','<p>'+missions[id][1]+'</p>'+choice('close','继续飞行',clock(s.time)+' · '+alt(s.h))+choice('launch','重新发射','使用本次配置从发射台重新开始')+choice('garage','返回车间','放弃本次飞行，不计入记录'),'pause')
+ if(!build&&!mode)modal('Paused','<p>'+missions[id][1]+'</p>'+choice('close','Resume',clock(s.time)+' · '+alt(s.h))+choice('launch','Relaunch','Restart with the same setup')+choice('garage','Workshop','Abort flight, without logging'),'pause')
 }
-function alt(h){return h===Infinity?'逃逸':h<0?'地下':h<1000?Math.floor(h)+' m':(h/1000).toFixed(1)+' km'}
+function alt(h){return h===Infinity?'Escape':h<0?'Below ground':h<1000?Math.floor(h)+' m':(h/1000).toFixed(1)+' km'}
 function end(){
  if(s.logged)return
  s.done=s.logged=true
- let title=s.win?'任务完成':s.crash?'着陆失败':s.lost?'离开蓝星':'未达目标'
- let reason=s.crash?(s.stage?'撞击前未分离返回舱。下次提前分级，减速后开伞。':'着陆速度过高。请在高度低于 5 km、速度低于 320 m/s 时开伞。'):s.landed?(s.win?'返回舱已安全着陆。':'安全着陆，但未完成任务。试试更高的速度增量或调整转向时机。'):s.win?['','蓝星轨道已建立。','卫星已成功部署。','','已达到逃逸速度，开启星际旅途。'][id]:'轨道未能闭合，飞行器已飞离蓝星。'
- let log={id,win:s.win,max:s.max,v:s.vmax,t:s.time,cfg:cfg.slice(),date:new Date().toLocaleDateString('zh-CN')}
+ let title=s.win?'Success':s.crash?'Crash':s.lost?'Departed':'Incomplete'
+ let reason=s.crash?(s.stage?'Capsule still attached at impact. Stage earlier, deploy after slowing. ':'Landing too fast. Deploy below 5 km, and under 320 m/s  . '):s.landed?(s.win?'Capsule recovered. ':'Safe landing, mission incomplete. Try more delta-v or adjust the turn. '):s.win?['','Orbit achieved. ','Satellite deployed. ','','Escape speed reached, Beyond the stars. '][id]:'Orbit incomplete, Left the planet. '
+ let log={id,win:s.win,max:s.max,v:s.vmax,t:s.time,cfg:cfg.slice(),date:new Date().toLocaleDateString('en')}
  historyList.unshift(log);historyList=historyList.slice(0,50)
  if(!volatile)try{localStorage.setItem('orbit-lab-log-v1',JSON.stringify(historyList))}catch{volatile=true}
- modal(title,'<b class="good">'+missions[id][0]+'</b><p>'+reason+'</p>'+stat('最高高度',alt(s.max))+stat('峰值速度',Math.round(s.vmax),'m/s')+stat('飞行时间',clock(s.time))+(s.landed||s.crash?stat('着陆速度',s.v.toFixed(1),'m/s'):'')+'<div class="actions"><button class="minor" data-act="garage">返回车间</button><button class="primary" data-act="'+(s.win?(id<4?'mission'+(id+1):'missions'):'launch')+'">'+(s.win?(id<4?'下一任务':'任务中心'):'再试一次')+'</button></div>','result',true)
+ modal(title,'<b class="good">'+missions[id][0]+'</b><p>'+reason+'</p>'+stat('Max altitude',alt(s.max))+stat('Top speed',Math.round(s.vmax),'m/s')+stat('Duration',clock(s.time))+(s.landed||s.crash?stat('Landing speed',s.v.toFixed(1),'m/s'):'')+'<div class="actions"><button class="minor" data-act="garage">Workshop</button><button class="primary" data-act="'+(s.win?(id<4?'mission'+(id+1):'missions'):'launch')+'">'+(s.win?(id<4?'Next mission':'Missions'):'Retry')+'</button></div>','result',true)
 }
 function manual(){s.auto=false;autoSpeed=false;rate=Math.min(rate,2);s.hint='';s.msg=''}
 function actionStage(){
  if(!s.sat&&id===2&&stable(s,100000)){addDebris(s,"sat");release(s);return}
  if(s.stage){manual();addDebris(s,s.boost?"boost":s.stage);separate(s)}
  else if(safe(s))deploy(s)
- else eventMsg(s,'下降至 5 km 内且速度低于 320 m/s 再开伞')
+ else eventMsg(s,'Descend below 5 km and slow below 320 m/s before deployment')
 }
 function handle(a){
  let n=+a.slice(-1)
@@ -704,12 +704,12 @@ function handle(a){
  if(a.startsWith('logitem')){let h=historyList[+a.slice(7)];id=h.id;cfg=h.cfg.slice();return garage()}
  switch(a){
  case 'toggle':auto=!auto;garage();break
- case 'preset':modal('选择火箭方案',presets.map(([name,...p],j)=>choice('preset'+j,name,['均衡双级 · 大气层与近地轨道','轻型单级 · 亚轨道试飞','重型运载 · 部署卫星','长程探索 · 深空与逃逸'][j],p.join()==cfg.join())).join(''));break
+ case 'preset':modal('Presets',presets.map(([name,...p],j)=>choice('preset'+j,name,['Balanced · Atmosphere and orbit','Light · Suborbital','Heavy · Deploy','Long range · Deep space'][j],p.join()==cfg.join())).join(''));break
  case 'reset':setPreset(missions[id][2]);break
  case 'launch':if(valid())launch();break
  case 'garage':garage();break
  case 'missions':missionMenu();break
- case 'logs':modal('飞行记录','<p>'+(volatile?'浏览器存储不可用，仅记录本次打开的飞行。':'保留最近 50 次结算记录。点击记录可载入当时的配置。')+'</p>'+(historyList.length?historyList.map((h,i)=>choice('logitem'+i,missions[h.id][0]+' · '+(h.win?'任务完成':'未完成'),String(h.date).replace(/[^0-9/.-]/g,'')+'　'+alt(h.max)+'　'+clock(h.t),h.win)).join(''):'<div class="sep"></div><p>还没有飞行记录。准备好第一次点火了吗？</p>'));break
+ case 'logs':modal('Flight log','<p>'+(volatile?'Storage unavailable, Session log only. ':'Last 50 flights. Select a record to load its setup. ')+'</p>'+(historyList.length?historyList.map((h,i)=>choice('logitem'+i,missions[h.id][0]+' · '+(h.win?'Success':'Incomplete'),String(h.date).replace(/[^0-9/.-]/g,'')+'　'+alt(h.max)+'　'+clock(h.t),h.win)).join(''):'<div class="sep"></div><p>No flights yet. Ready for launch?</p>'));break
  case 'help':help();break
  case 'close':if(mode!=='result')closeModal();break
  case 'full':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{});break
@@ -719,7 +719,7 @@ function handle(a){
  case 'stage':actionStage();break
  case 'finish':if(s.win)end();break
  case 'auto':if(s.auto)manual();else{s.auto=true;autoSpeed=true;if(!s.back&&s.ap<75000){s.coast=false;s.circular=false}}break
- case 'back':s.auto=true;s.back=true;autoSpeed=true;eventMsg(s,'执行自动返航');break
+ case 'back':s.auto=true;s.back=true;autoSpeed=true;eventMsg(s,'Returning');break
  }
  if(!build&&!mode)refresh()
 }
@@ -750,22 +750,22 @@ window.addEventListener('keyup',e=>keys[e.code]=false)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',()=>{keys={};pause()})
 function refresh(){
- $('flight').classList.toggle('mapping',mapOn);put('tick','T+'+clock(s.time));put('speed',(autoSpeed?'自动 ':'')+rate+'×')
+ $('flight').classList.toggle('mapping',mapOn);put('tick','T+'+clock(s.time));put('speed',(autoSpeed?'Auto ':'')+rate+'×')
  let h=s.h
- $('measures').innerHTML=stat('高度',alt(h),'','good')+stat('速度',Math.round(s.v),'m/s')+stat('垂直',Math.round(s.y),'m/s')+stat('倾角',Math.round(s.a)+'°')+stat('远地点',alt(s.ap))+stat('近地点',alt(s.pe),'',stable(s)?'good':'')
+ $('measures').innerHTML=stat('Altitude',alt(h),'','good')+stat('Speed',Math.round(s.v),'m/s')+stat('Vertical',Math.round(s.y),'m/s')+stat('Pitch',Math.round(s.a)+'°')+stat('Apoapsis',alt(s.ap))+stat('Periapsis',alt(s.pe),'',stable(s)?'good':'')
  function bar(n,x,max){let v=Math.ceil(x/max*100);return stat(n,v+'%')+'<div class="bar"><i style="width:'+v+'%"></i></div>'}
- $('levels').innerHTML=(s.boost?bar('助推器',s.bf,s.b[2]):'')+(s.stage===2?bar('主级',s.tf,s.t[2]):'')+(s.stage&&s.u[2]?bar('上面级',s.uf,s.u[2]):'')+(!s.stage?stat('返回舱',s.chute?'伞降':'滑行'):'')
- put('hint',s.win?'目标已达成':s.auto?s.hint||'点火升空':'手动驾驶')
+ $('levels').innerHTML=(s.boost?bar('Boosters',s.bf,s.b[2]):'')+(s.stage===2?bar('Main',s.tf,s.t[2]):'')+(s.stage&&s.u[2]?bar('Upper stage',s.uf,s.u[2]):'')+(!s.stage?stat('Capsule',s.chute?'Chute':'Coast'):'')
+ put('hint',s.win?'Goal reached':s.auto?s.hint||'Liftoff':'Manual')
  show('finish',s.win)
  let prompt=s.msg&&s.time-s.event<Math.max(3,rate*1.5)?s.msg:
- s.chute?'降落伞已打开 · 等待着陆':!s.stage&&s.y>0?'返回舱滑行中 · 等待越过远地点':!s.stage?(safe(s)?'开伞窗口已到达':'下降至 5 km 内且速度低于 320 m/s 可开伞'):
- s.win?'点击完成任务结算'+(id!==4?'，或自动返航':''):
- !s.auto?(s.boost&&!s.bf||!s.boost&&!(s.stage===2?s.tf:s.uf)?'燃料耗尽 · 按空格分级':missions[id][1]):missions[id][1]
- put('tip',prompt);$('gas').disabled=!s.stage;$('gas').value=Math.round(s.gas*100);put('percent','油门 '+Math.round(s.gas*100)+'%')
- put('stage',id===2&&!s.sat&&stable(s,100000)?'部署卫星':s.boost?'抛助推器':s.stage?'分离级段':s.chute?'伞已展开':'开伞')
+ s.chute?'Chute open · Landing':!s.stage&&s.y>0?'Coasting · Awaiting apoapsis':!s.stage?(safe(s)?'Chute available':'Descend below 5 km and slow below 320 m/s Ready'):
+ s.win?'Finish mission'+(id!==4?', or return':''):
+ !s.auto?(s.boost&&!s.bf||!s.boost&&!(s.stage===2?s.tf:s.uf)?'Empty · Space to stage':missions[id][1]):missions[id][1]
+ put('tip',prompt);$('gas').disabled=!s.stage;$('gas').value=Math.round(s.gas*100);put('percent','Throttle '+Math.round(s.gas*100)+'%')
+ put('stage',id===2&&!s.sat&&stable(s,100000)?'Deploy':s.boost?'Drop':s.stage?'Stage':s.chute?'Open':'Chute')
  $('stage').disabled=s.chute;$('back').disabled=!s.stage||s.h<5000||s.auto&&s.back
  $('pilot').classList.toggle('active',s.auto);$('map').classList.toggle('active',mapOn)
- put('pilot',s.auto?'自动驾驶 ✓':'自动驾驶');put('map',mapOn?'飞行视图':'轨道图')
+ put('pilot',s.auto?'Autopilot ✓':'Autopilot');put('map',mapOn?'Flight':'Map')
 }
 function frame(t){
  now=t/1000;let delta=Math.min(.1,(t-last)/1000);last=t
@@ -791,4 +791,3 @@ window.addEventListener('resize',()=>{resize();paint(s,build)})
 resize();logo($('logo'));garage();requestAnimationFrame(frame)
 
 </script></body></html>
-
