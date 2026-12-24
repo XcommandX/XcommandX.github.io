@@ -14,7 +14,7 @@ dialog{background:white}input{border-color:#ccc;font-size:14px}.row{padding:13px
 <aside id=work><h2>游戏作品</h2></aside><main></main>
 <aside id=notes><h2>学习笔记</h2><input type=search placeholder="搜索标题或正文" aria-label="搜索笔记"></aside><div id=filters></div><div id=list></div><footer>© LiangmengXie<a href="#">回到顶部 ↑</a></footer>
 <dialog><header><b></b><button onclick="this.closest('dialog').close()">关闭 ×</button></header><article></article></dialog>
-<script src=games.js></script><script src=katex.min.js></script><script src=auto-render.min.js></script>
+<script src=games.js?v=bd8c5d5d9dbb48c1></script><script src=katex.min.js></script><script src=auto-render.min.js></script>
 <script>
 const q=s=>document.querySelector(s),dlg=q('dialog'),a=q('article')
 q('main').innerHTML=games.map(([id,name,c,v],i)=>'<a href="'+id+'/index.html?v='+v+'"><img src="'+id+'.webp" alt=""><h3>'+name+'<b>↗</b></h3><em>'+['星际航行与行星探索','火箭发射与轨道模拟','从观察自然到科学发现'][i]+'</em></a>').join('')
