@@ -17,7 +17,15 @@ dialog header b{line-height:1.25}article{line-height:1.75}#filters{display:flex}
 <script src=games.js?v=1636179d0dfc839c></script><script src=katex.min.js></script><script src=auto-render.min.js></script>
 <script>
 const q=s=>document.querySelector(s),dlg=q('dialog'),a=q('article')
-q('main').innerHTML=games.map(([id,name,c,v],i)=>'<a href="'+id+'/index.html?v='+v+'"><img src="'+id+'.webp" alt=""><h3>'+name+'<b>↗</b></h3><em>'+['Explore planets beyond Earth','Build a rocket and fly it into orbit','Trace the history of scientific discovery'][i]+'</em></a>').join('')
+const descriptions=['Explore planets beyond Earth','Build a rocket and fly it into orbit','Trace the history of scientific discovery']
+games.forEach(([id,name,description,v],i)=>{
+ const link=document.createElement('a'),cover=document.createElement('img'),heading=document.createElement('h3'),arrow=document.createElement('b'),caption=document.createElement('em')
+ link.href=id+'/index.html?v='+v
+ cover.src=(id.startsWith('library/')?id+'/cover.webp':id+'.webp')+'?v='+v
+ cover.alt='';heading.textContent=name;arrow.textContent='↗';heading.append(arrow)
+ caption.textContent=descriptions[i]||description
+ link.append(cover,heading,caption);q('main').append(link)
+})
 function read(n){
 q('dialog b').textContent=n[1];a.replaceChildren()
 for(let s of n[3].split(/(\[\[.*?\]\])/g)){
