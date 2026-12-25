@@ -251,6 +251,34 @@ body:has(#flight:not([hidden])) .brand div{display:none}
 
 #finish{display:none!important} .deep #flight #hint{font-size:14px}
 @media(max-width:760px){.deep #flight #hint{font-size:11px}#lControls [data-act=execute]{padding:0 13px}.planning #tip{bottom:127px}.planning #lControls{gap:5px}.planning #lControls .control{height:33px}.planning .delta label{font-size:10px}}
+#powerEdit,#goalEdit{font:600 15px Consolas,monospace;padding:6px;border-radius:6px;border:1px solid #466683;background:#07142d;color:var(--cyan);width:111px}
+#powerEdit{width:101px;color:white}
+#lControls .delta{gap:4px}#lControls .control:disabled{opacity:.46}
+#lControls [data-act=solve]{border-color:#5adcc2;color:#79ffde}
+#lControls [data-act=endBurn]{border-color:#eb8156;color:#ffb991}
+.assembly #moonShortcut{display:none}
+.row.empty canvas{opacity:.35}.row.empty{border-style:dashed;background:#162743}.row.empty span{color:#7edce9}
+.note{color:#c4d7f0;font-size:13px;line-height:1.4}
+#flight .bar{min-width:0}
+#flight #stage.ready{background:#57ebc5}
+@media(max-width:760px){
+.assembly .note{display:none}#lControls .delta{gap:1px}
+#goalEdit,#powerEdit{width:95px;height:30px;padding:3px;font-size:13px}
+#lControls [data-act=guide]{display:none}#lControls [data-act=execute]{padding:0 10px}
+#lControls .control{flex:1}.planning #lControls{justify-content:center}
+#lControls .delta{min-width:36%;align-items:center}
+#lControls #goalEdit,#lControls #powerEdit{width:100%}
+#flight #tip{line-height:1.35}.planning #tip{bottom:116px}
+#flight .stat b{letter-spacing:-.25px}
+}
+
+.setfield{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:9px 0}
+.setfield input{background:#07142d;color:var(--cyan);font:16px Consolas,monospace;border:1px solid #466683;border-radius:5px;width:45%;padding:9px;user-select:text}
+@media(max-width:760px){
+.planning #lControls .delta{width:46%;min-width:0;flex:1 0 46%}
+.planning #lControls .control{padding:0 5px}
+#lControls [data-act=manualBurn]{font-size:12px}
+}
 </style><style>button{letter-spacing:normal!important}#nav button{font-size:12px}#ready{font-size:11px}</style></head><body>
 <canvas id="world"></canvas>
 <header><div class="brand"><canvas id="logo" width="48" height="48"></canvas><div>ORBIT LAB<small>FLIGHT ACADEMY</small></div></div>
@@ -279,6 +307,7 @@ body:has(#flight:not([hidden])) .brand div{display:none}
 </main>
 <div id="shade" hidden><section id="dialog" class="panel" role="dialog" aria-modal="true"></section></div>
 <script>
+
 // SI dynamics. The vehicle table uses tonnes, kilonewtons and effective exhaust velocity (m/s).
 const R=6371000,mu=3.98600436e14,omega=2*Math.PI/86164.09,G=mu/R**2,g0=9.80665,rad=Math.PI/180,dt=.05,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 const parts=[
@@ -296,7 +325,7 @@ const missions=[
  ['Homebound','Establish a 180–350 km orbit, then deorbit and land.',1],
  ['Beyond Earth','Cross 200 km outbound with positive energy and engines off.',3],
  ['Moonfall','Brake over the Moon. Touch down at ≤ 3 m/s with ≤ 1 m/s drift.',1],
- ['Earthrise','Depart low Earth orbit, land on the Moon and return safely.',1]]
+ ['Earthrise','Build a rocket, reach 180–400 km orbit, land on the Moon and come home.',1]]
 const airTable=[[0,1.225],[5,.736],[10,.4135],[15,.1948],[20,.08891],[25,.04008],[30,.01841],[35,.008214],[40,.003996],[45,.001966],[50,.001027],[60,.0003097],[70,.00008283],[80,.00001846],[90,3.416e-6],[100,5.6e-7],[120,2.22e-8],[150,2.08e-9],[200,2.54e-10],[300,1.92e-11],[400,2.8e-12],[600,1.5e-13],[1000,3e-15]]
 function density(h){
  let z=Math.max(0,h)/1000
@@ -305,12 +334,12 @@ function density(h){
  return 3e-15*Math.exp(-(z-1000)/160)
 }
 function create(config,id){
- const [p,u,t,e,b]=config.map((n,i)=>parts[i][n])
+ const [p,u,t,e,b]=config.map((n,i)=>(id===6?heavy:parts)[i][n])
  let s={trace:[[0,0,0]],config,id,p,u,t,e,b,stage:2,boost:!!b[2],bf:b[2],tf:t[2],uf:u[2],h:0,x:omega*R,y:0,ang:0,a:0,aim:0,time:0,gas:1,max:0,vmax:0,v:omega*R,chute:false,sat:false,done:false,win:false,msg:'',event:0,air:0,q:0,maxq:0,load:0,maxg:0,force:0,pass:false}
- s.shield=s.initialShield=[56,32,49][config[0]];s.heat=s.peakHeat=s.dose=s.scorched=0
- s.mass=getMass(s);s.thrust=b[3]+e[3];s.twr=s.thrust/G/s.mass;s.dv=budget(s);orbit(s);if(id>=5)lunarStart(s);return s
+ s.shield=s.initialShield=id===6?56:[56,32,49][config[0]];s.heat=s.peakHeat=s.dose=s.scorched=0
+ s.mass=getMass(s);s.thrust=b[3]+e[3];s.twr=s.thrust/G/s.mass;s.dv=budget(s);orbit(s);if(id===5)lunarStart(s);return s
 }
-function getMass(s){return s.p[1]-(s.initialShield-s.shield)*.001+(s.stage?s.u[1]+s.uf:0)+(s.stage===2?s.t[1]+s.e[1]+s.tf:0)+(s.boost?s.b[1]+s.bf:0)-(s.sat?.8:0)}
+function getMass(s){return (s.phase==="entry"?2.4:s.p[1])-(s.initialShield-s.shield)*.001+(s.stage?s.u[1]+s.uf:0)+(s.stage===2?s.t[1]+s.e[1]+s.tf:0)+(s.boost?s.b[1]+s.bf:0)-(s.sat?.8:0)}
 function budget(s){
  if(!s.stage)return 0
  let m=getMass(s),dv=0
@@ -362,6 +391,7 @@ function step(s,turn=0,d=dt){
  s.force=F
  let end=getMass(s),tx=F*Math.sin(s.a*rad),ty=F*Math.cos(s.a*rad)
  let cdA=s.stage===2?(s.boost?6.7:4.3):s.stage?3.7:9.8
+ if(s.id===6&&!s.phase)cdA*=15
  if(s.chute)cdA+=860*clamp((s.time-s.opened)/8,0,1)**2
  // Local inertial velocity components in a rotating radial basis.
  function rates(x,y,h,m,angle,t){
@@ -408,7 +438,7 @@ function step(s,turn=0,d=dt){
  if(!s.win&&s.h>2e7&&s.energy>=0&&s.y>0)fail(s,'Unbound trajectory. Cut the engine earlier to stay near Earth.')
 }
 
-const RM=1737400,GM=4.9028e12,DM=384400000,NM=Math.sqrt((mu+GM)/DM**3),LEO=R+250000
+const RM=1737400,GM=4.9028e12,DM=384400000,NM=Math.sqrt((mu+GM)/DM**3)
 const PHI=2.15
 function moon(t){
  let a=PHI+NM*t,x=DM*Math.cos(a),y=DM*Math.sin(a)
@@ -457,69 +487,124 @@ function propagate(p,out){
  }
  record.push(p);return {p,f:q,record,elapsed:p[4]-t0,miss:true}
 }
-function departure(dv){return propagate([LEO,0,0,Math.sqrt(mu/LEO)+dv,0],true)}
 function vacuum(p){
  let {r,u,b}=relative(p,false),L=r*b
  return L*L/mu/(1+Math.hypot(L*b/mu-1,L*u/mu))-R
 }
-function homeburn(p,dv,angle){
- let f=relative(p),q=local(p[4],f.a,0,dv*Math.cos(angle*rad),dv*Math.sin(angle*rad))
- let x=propagate(q,false)
- x.pe=vacuum(x.p)
- return x
-}
-
-const VE=4450,DRY=4.0,FMAX=90
+// Full-stack lunar launch hardware. Masses in t, thrust in kN, exhaust speed in m/s.
+const heavy=[
+ [['Selene',36],['Selene R',38],['Selene L',32]],
+ [['Zenith',24.75,240,4875,4300],['Zenith XL',34,310,5860,4410],['Arc',18,160,3350,4140]],
+ [['H-1500',112.5,1500],['H-1800',134,1800],['H-1120',89,1120]],
+ [['Crown',33,0,30750,3340],['Crown X',40,0,37800,3210],['Lynx',23,0,18700,3500]],
+ [['Twin lift',45,450,14250,2450],['Titan lift',72,720,20100,2550],['None',0,0,0,1]]
+]
+const VE=4450,DRY=4,FMAX=90,MAIN=390
 function lunarStart(s){
- s.phase=s.id===5?'descent':'out'
- s.pnt=s.id===5?local(0,PHI-1.92,1800,-51,3):[LEO,0,0,Math.sqrt(mu/LEO),0]
- s.wet=s.id===5?9:36
+ s.phase='descent';s.pnt=local(0,PHI-1.92,1800,-51,3);s.wet=9
  s.trace=[];s.a=s.aim=s.gas=0;s.boost=false;s.stage=1;s.uf=0
  s.dv=remaining(s);s.mass=s.wet;s.thrust=FMAX;s.twr=FMAX/s.mass/1.624
- s.drive=null;s.moonLanded=false;s.manual=false
- sync(s)
+ s.drive=null;s.moonLanded=false;s.manual=false;sync(s)
 }
 function remaining(s){return VE*Math.log(s.wet/DRY)}
 function sync(s){
  s.l=relative(s.pnt)
- let {r,a,h,u,b,side}=relative(s.pnt,false)
+ let {a,h,u,b,side}=relative(s.pnt,false)
  s.ang=a;s.h=h;s.x=b;s.y=u;s.v=Math.hypot(u,b);s.air=Math.hypot(u,side)
  s.time=s.pnt[4];s.max=Math.max(s.max,h);s.vmax=Math.max(s.vmax,s.v);orbit(s)
 }
-function pulse(s,dv){
- if(dv>remaining(s)+1e-7){fail(s,'Propellant exhausted. Reduce maneuver cost and hover time.');return false}
- s.wet*=Math.exp(-dv/VE);return true
+function parking(s){
+ return s.id===6&&!s.phase&&s.stage&&s.x>0&&band(s,180000,400000)
 }
-function startRoute(s,path,cost){
- if(!pulse(s,cost))return
- s.route=path;s.routeIndex=0;s.phase=s.phase==='out'?'coastOut':'coastIn'
- s.pnt=path.record[0];sync(s)
+function departStack(s){
+ if(!parking(s))return false
+ let ca=Math.cos(s.ang),sa=Math.sin(s.ang),r=R+s.h
+ s.pnt=[r*ca,r*sa,s.y*ca-s.x*sa,s.y*sa+s.x*ca,s.time]
+ s.parked=[s.pe,s.ap,s.time];s.phase='out'
+ s.wet=s.p[1];s.stage=0;s.uf=s.tf=s.bf=s.gas=s.force=0;s.boost=false
+ s.drive=null;s.manual=false;s.moonLanded=false;s.burns=[]
+ sync(s);return true
 }
-function cruise(s,d){
- let r=s.route,a=r.record,t=Math.min(s.time+d,r.p[4])
- while(s.routeIndex<a.length-1&&a[s.routeIndex+1][4]<=t)s.routeIndex++
- let p=a[s.routeIndex]
- s.pnt=t>=r.p[4]?r.p:advance(p,t-p[4]);sync(s)
- s.trace.push([t,s.h,0])
- if(t>=r.p[4]){
- s.route=null
- if(s.phase==='coastOut'){
- if(s.l.h<1)return fail(s,'Lunar impact. Target a positive closest approach.')
- if(r.miss||s.l.h>100000)return fail(s,'Outside the 100 km powered descent envelope. Adjust the injection burn.')
- s.phase='brake'
- }else{
- if(r.miss||s.h>160001)return fail(s,'Earth flyby. Lower predicted vacuum perigee to enter the atmosphere.')
- s.phase='entry';s.stage=0;s.gas=0;s.a=s.aim=Math.atan2(omega*(R+s.h)-s.x,-s.y)/rad
- s.entryTime=s.time;s.trace=[[s.time,s.h,0]];s.entrySpeed=s.air
+// Integrate variable mass and thrust direction at every RK4 substage.
+function fired(p,m,force,d,mode){
+ let mdot=force/VE
+ function slope([x,y,v,w,t],mass){
+ let [gx,gy]=tide(x,y,t),k=mu/Math.hypot(x,y)**3
+ let dx=x,dy=y
+ if(mode!=='out'){let loc=moon(t);dx-=loc[0];dy-=loc[1]}
+ let f=force/(mass*Math.hypot(dx,dy))
+ let tx=mode==='out'?-dy:mode==='brake'?dy:dx
+ let ty=mode==='out'?dx:mode==='brake'?-dx:dy
+ return [v,w,gx-k*x+tx*f,gy-k*y+ty*f,1]
  }
+ function off(k,t){return slope(p.map((v,i)=>v+k[i]*t),m-mdot*t)}
+ let a=slope(p,m),b=off(a,d/2),c=off(b,d/2),e=off(c,d)
+ return p.map((v,i)=>v+d*(a[i]+2*b[i]+2*c[i]+e[i])/6)
+}
+function firePath(p,m,f,sec,mode,steps=.5){
+ let start=m,hit=false
+ for(let i=0;sec>1e-10&&i<5000;i++){
+ let d=Math.min(steps,sec)
+ p=fired(p,m,f,d,mode);m-=f*d/VE;sec-=d
+ if(mode!=='out'&&relative(p).h<0){hit=true;break}
  }
+ return {p,m,hit,spent:start-m}
 }
-function stopBurn(s,dv){
- let f=s.l
- if(!pulse(s,Math.abs(dv)))return
- s.pnt=local(s.time,f.a,f.h,f.u,f.side-dv);sync(s)
- s.phase='descent';s.gas=0;s.drive=null;s.manual=false
+function drift(p,sec){
+ while(sec>1e-7){let d=Math.min(sec,4);p=advance(p,d);sec-=d}
+ return p
 }
+function wrap(a){return Math.atan2(Math.sin(a),Math.cos(a))}
+function parkingWindow(s,f){
+ // Solve for the next ignition phase and a nominal post-burn energy.
+ let start=s.pnt,at=relative(start,false),period=2*Math.PI*Math.sqrt(((s.ap+s.pe)/2+R)**3/mu)
+ let wait=(wrap(PHI+NM*s.time-at.a-2.15)+2*Math.PI)%(2*Math.PI)*period/(2*Math.PI)-90
+ if(wait<100)wait+=period
+ let t=0,q,base,aimEnergy=-990000
+ for(let j=0;j<7;j++){
+ base=drift(start,wait)
+ let l=relative(base,false)
+ if(!j)t=s.wet*VE/f*(1-Math.exp(-(Math.sqrt(2*(mu/l.r+aimEnergy))-l.b)/VE))
+ for(let k=0;k<4;k++){
+ q=firePath(base,s.wet,f,t,'out',2)
+ let {b,u,r}=relative(q.p,false),err=(b*b+u*u)*.5-mu/r-aimEnergy
+ t-=err*q.m/(b*f)
+ if(Math.abs(err)<.01)break
+ }
+ let {a,r,b,u}=relative(q.p,false),trueAnom=Math.atan2(r*u*b/mu,r*b*b/mu-1)
+ let diff=wrap(PHI+NM*q.p[4]-a+trueAnom-2.15)
+ if(Math.abs(diff)<1e-7)break
+ wait+=diff*period/(2*Math.PI)
+ }
+ return {base,wait,t}
+}
+function plan(s,f,secs,window){
+ let mode=s.phase
+ if(!(secs>0)||secs*f/VE>s.wet-DRY)return null
+ let run=firePath(window?window.base:s.pnt,s.wet,f,secs,mode)
+ if(run.hit)return null
+ let path=mode==='brake'?{f:relative(run.p),p:run.p}:propagate(run.p,mode==='out')
+ if(mode==='home')path.pe=vacuum(path.p)
+ return Object.assign(path,{secs,power:f,mode,wait:window?.wait||0,left:run.m,cut:run.p})
+}
+function aim(s,f,target){
+ let out=s.phase==='out',brake=s.phase==='brake',window=out?parkingWindow(s,f):null
+ let center=out?window.t:brake?s.wet*VE/f*(1-Math.exp(-s.l.side/VE)):s.wet*VE/f*(1-Math.exp(-2650/VE))
+ let scale=(s.wet-center*f/VE)/f
+ let low=Math.max(.01,center-scale*(out?36:brake?150:240)),high=Math.min((s.wet-DRY)*VE/f,center+scale*(out?36:brake?150:240)),best=null
+ for(let k=0;k<27;k++){
+ let secs=(high+low)/2
+ let z=plan(s,f,secs,window)
+ if(!z){high=secs;continue}
+ let v=brake?z.f.side:out?(z.f.b<0?-1e6:z.f.h):z.pe
+ if(!z.miss&&(!best||Math.abs(v-target)<Math.abs(best.err))){best=z;z.err=v-target}
+ if(v>target)low=secs;else high=secs
+ if(Math.abs(v-target)<(brake?.01:2))break
+ }
+ return best
+}
+
+
 function descend(s,d){
  let f=s.l,g=GM/f.r**2,limit=FMAX/s.wet,ax=0,ay=0
  // The thrust vector follows a speed setpoint with a bounded servo.
@@ -552,6 +637,60 @@ function descend(s,d){
  if(s.id===5)s.win=s.done=true
  }
  if(s.l.h>120000)fail(s,'Above the landing envelope. Use less thrust during descent.')
+}
+
+function ignite(s,path){
+ s.program={mode:s.phase,waiting:path.wait,duration:path.secs,power:path.power,elapsed:0,startMass:s.wet}
+ s.phase=path.wait>0?'phasing':'firing'
+}
+function waitOrbit(s,seconds){
+ let b=s.program,d=Math.min(seconds,b.waiting)
+ s.pnt=drift(s.pnt,d);b.waiting-=d;sync(s)
+ if(b.waiting<1e-8)s.phase='firing'
+}
+function thrustStep(s,d){
+ let b=s.program
+ d=Math.min(d,b.duration-b.elapsed,(s.wet-DRY)*VE/b.power)
+ if(!(d>0))return fail(s,'Main engine starved. Choose a shorter burn or carry more fuel.')
+ s.pnt=fired(s.pnt,s.wet,b.power,d,b.mode)
+ s.wet-=b.power*d/VE;b.elapsed+=d;s.force=b.power
+ s.load=s.force/s.wet/g0;s.maxg=Math.max(s.maxg,s.load)
+ sync(s)
+ if(s.l.h<-.001)return fail(s,'Lunar impact during powered flight.')
+ if(s.load>18)return fail(s,'Main engine load exceeded 18 g.')
+ if(b.elapsed>=b.duration-1e-8)finishBurn(s)
+}
+function finishBurn(s){
+ let b=s.program
+ s.burns.push({...b,fuel:b.startMass-s.wet})
+ s.program=null;s.force=s.load=0
+ if(b.mode==='brake'){
+ s.phase='descent';s.drive=null;s.manual=false;s.gas=0;s.a=0
+ if(Math.abs(s.l.side)>150)fail(s,'Excessive drift after cutoff. Brake until the surface-relative speed is nearly zero.')
+ return
+ }
+ let out=b.mode==='out'
+ if(!out&&s.l.u<1)return fail(s,'The ascent engine shut down before liftoff.')
+ s.route=propagate(s.pnt,out)
+ s.routeIndex=0;s.phase=out?'coastOut':'coastIn'
+}
+function cruise(s,d){
+ let r=s.route,a=r.record,t=Math.min(s.time+d,r.p[4])
+ while(s.routeIndex<a.length-1&&a[s.routeIndex+1][4]<=t)s.routeIndex++
+ let p=a[s.routeIndex]
+ s.pnt=t>=r.p[4]?r.p:advance(p,t-p[4]);sync(s)
+ if(t>=r.p[4]){
+ s.route=null
+ if(s.phase==='coastOut'){
+ if(s.l.h<1)return fail(s,'Lunar impact. Target a positive closest approach.')
+ if(r.miss||s.l.h>100000||s.l.side<0)return fail(s,'Outside the landing corridor. Target a prograde flyby below 100 km.')
+ s.phase='brake'
+ }else{
+ if(r.miss||s.h>160001)return fail(s,'Earth flyby. Check departure direction and lower the target perigee.')
+ s.phase='entry';s.stage=0;s.gas=0;s.a=s.aim=Math.atan2(omega*(R+s.h)-s.x,-s.y)/rad
+ s.entryTime=s.time;s.trace=[[s.time,s.h,0]];s.entrySpeed=s.air
+ }
+ }
 }
 
 const $=id=>document.getElementById(id),screenCanvas=$('world'),sky=new Image()
@@ -648,6 +787,7 @@ function canopy(){
  }
 }
 function ship(s){
+ if(s.id===6&&build)return lunarStack(s)
  let y=0
  if(s.stage===2){
  engine(s.config[3],s.tf?s.gas:0);c.save();c.translate(0,-16);y=-16-tank(s.config[2]);c.restore()
@@ -659,11 +799,11 @@ function ship(s){
  }
  if(s.stage&&s.u[2]){
  if(s.stage===1){bell(8,-9,s.uf?s.gas:0);y=-10}
- c.save();c.translate(0,y);y-=upper(s.config[1]);c.restore()
+ c.save();c.translate(0,y);y-=upper(s.id===6&&s.config[1]===2?0:s.config[1]);c.restore()
  }
- c.save();c.translate(0,y);pod(s.sat?0:s.config[0]);if(s.chute){let t=clamp((s.time-s.opened)/8,.09,1);c.scale(t,.55+.45*t);canopy()};c.restore()
+ c.save();c.translate(0,y);s.id===6&&s.phase!=="entry"?shroud():pod(s.sat||s.id===6?0:s.config[0]);if(s.chute){let t=clamp((s.time-s.opened)/8,.09,1);c.scale(t,.55+.45*t);canopy()};c.restore()
 }
-function height(s){return 41+(s.stage===2?16+[51,65,37][s.config[2]]:s.stage?10:0)+(s.stage?[26,34,0][s.config[1]]:0)}
+function height(s){return 41+(s.stage===2?16+[51,65,37][s.config[2]]:s.stage?10:0)+(s.stage?[26,34,s.id===6?26:0][s.config[1]]:0)}
 function art(el,draw){
  let prev=c;c=el.getContext('2d');c.save();c.clearRect(0,0,el.width,el.height);c.translate(el.width/2,el.height/2);draw();c.restore();c=prev
 }
@@ -838,7 +978,7 @@ function paint(s,build){
  let fx=(hash(i)*W+now*(10+i*2))%W,fy=header+room*(.28+hash(i*9)*.34)
  if(Math.abs(fx-x)<k*34)continue
  for(let d of [-1,1])line(fx,fy,fx+d*5,fy-2-2*Math.sin(i+now*4),'#19406b',1.6)}
- for(let i=0;i<24;i++){let t=(now*.42+hash(i))%1;c.globalAlpha=Math.sin(t*Math.PI)*.45;disk(Math.floor(x+k*(14+t*27)),Math.floor(y-k*((s.boost?height(s)-62:40)+hash(i)*5+t*11)),Math.round(t*5*k),light)}
+ if(s.id!==6||chosen.every(Boolean))for(let i=0;i<24;i++){let t=(now*.42+hash(i))%1;c.globalAlpha=Math.sin(t*Math.PI)*.45;disk(Math.floor(x+k*(14+t*27)),Math.floor(y-k*((s.boost?height(s)-62:40)+hash(i)*5+t*11)),Math.round(t*5*k),light)}
  }
  c.restore()
 }
@@ -992,6 +1132,163 @@ cpu:'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19
 pause:'M8 5v14M16 5v14',ccw:'M4 10a8 8 0 1 1 1 7M4 4v6h6',cw:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',close:'M5 5l14 14M5 19 19 5'}
 function svg(key){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
 document.querySelectorAll('button,.title .flex').forEach(el=>{if(el.innerHTML.includes('@'))el.innerHTML=el.innerHTML.replace(/@(\w+)/g,(_,k)=>svg(k))})
+let chosen=[false,false,false,false,false], computing=false
+const spec=['Lunar ship','Upper stage','Core tank','Core engine','Boosters']
+function newAssembly(){
+ chosen.fill(false);cfg=[0,0,0,0,0];garage()
+}
+function assembly(){
+ if(id!==6)return
+ let count=chosen.filter(Boolean).length
+ let rows=$('parts').querySelectorAll('.row')
+ rows.forEach((el,i)=>{
+ let name=chosen[i]?heavy[i][cfg[i]][0]:'Select part'
+ el.querySelector('span').innerHTML='<small>'+spec[i]+'</small>'+name
+ el.classList.toggle('empty',!chosen[i])
+ if(i===0)art(el.querySelector('canvas'),()=>{c.scale(.56,.56);c.translate(0,33);lander()})
+ })
+ put('model',count===5?'Flight plan · Earthrise':count+' / 5 fitted · Guide')
+ $('ready').lastElementChild.textContent='EARTHRISE  /  PAD 01'
+ if(count<5){
+ put('launchText','Fit '+(5-count)+' more')
+ $('numbers').innerHTML=stat('Parts fitted',count+' / 5')+stat('Launch mass',cfg.reduce((v,n,i)=>v+(chosen[i]?heavy[i][n][1]+(heavy[i][n][2]||0):0),0).toFixed(1),'t')+'<p class="note">Select each slot to build the launcher. Section 07 lists a flight-tested combination.</p>'
+ $('status').innerHTML='<i class="dot"></i>BUILDING';$('status').className='flex'
+ }else{
+ $('numbers').innerHTML=stat('Launch mass',s.mass.toFixed(1),'t')+stat('Thrust',s.thrust,'kN')+stat('TWR',s.twr.toFixed(2),'',s.twr>1?'good':'bad')+stat('Ascent Δv',Math.round(s.dv),'m/s')+stat('Lunar Δv',Math.round(VE*Math.log(s.p[1]/DRY)),'m/s')
+ }
+ lunaDiskBadge()
+}
+function heavyPart(i){
+ selectedPart=i
+ modal('Fit · '+spec[i],heavy[i].map(([name,m,f,t,ve],n)=>{
+ let trial=cfg.slice();trial[i]=n;let q=create(trial,6)
+ let text=i===0?'Atlas cabin · '+(m-DRY)+' t lunar fuel · '+Math.round(VE*Math.log(m/DRY))+' m/s lunar Δv':m?'Dry '+m+' t'+(f?' · Fuel '+f+' t':'')+(t?' · '+t+' kN · '+ve+' m/s':''):'Fly without solid motors'
+ return choice('choose'+n,name,text+'<br>Stack TWR '+q.twr.toFixed(2)+' · Ascent Δv '+Math.round(q.dv)+' m/s',chosen[i]&&cfg[i]===n,true)
+ }).join('')+'<p>Preview uses the first option for open slots. The lunar fuel is sealed during ascent.</p>')
+ $('dialog').querySelectorAll('canvas').forEach((el,n)=>i?partArt(el,i,n):art(el,()=>{c.scale(.7,.7);c.translate(0,33);lander()}))
+}
+function lunarStack(s){
+ let y=0
+ if(chosen[3])engine(s.config[3],0)
+ if(chosen[2]){c.save();c.translate(0,-16);tank(s.config[2]);c.restore()}
+ if(chosen[4]&&s.boost)for(let dir of [-1,1]){c.save();c.translate(dir*(s.config[4]?24:22),0);booster(s.config[4],false);c.restore()}
+ y=-16-[51,65,37][s.config[2]]
+ if(chosen[1]){c.save();c.translate(0,y);upper(s.config[1]===2?0:s.config[1]);c.restore()}
+ y-=s.config[1]===1?34:26
+ if(chosen[0]){c.save();c.translate(0,y);shroud();c.restore()}
+}
+function shroud(){
+ tube(14,-19,19,white);stripe(14,-7,3,fire);cone(-38,2,14,19,white);cone(-43,0,4,7,fire)
+ disk(0,-17,6,dark);disk(-1,-17,4,light);disk(-3,-18,3,dark);star(3,-21,gold)
+}
+function openPlanner(p,box){
+ let brake=p==='brake',home=p==='home'
+ let label=brake?'Drift · m/s':home?'Earth Pe · km':'Moon Pe · km'
+ let hint=brake?'−10 to 10':home?'20 to 90':'5 to 95'
+ box.innerHTML='<label class="delta">'+label+'<input type="number" step="any" placeholder="'+hint+'" id="goalEdit"></label><label class="delta">Thrust<select id="powerEdit"><option value="390">390 kN</option><option value="320">320 kN</option><option value="250">250 kN</option></select></label>'+quick('manualBurn','Manual')+(home?quick('switchView','Plot'):'')+quick('solve','Compute')+quick('execute',p==='out'?'Arm burn':'Ignite')
+ const reset=()=>{course=null;$('lControls').querySelector('[data-act=execute]').disabled=true;deepHUD()}
+ $('goalEdit').oninput=$('powerEdit').onchange=reset;reset()
+}
+function compute(){
+ if(computing)return
+ let input=$('goalEdit'),v=input.valueAsNumber,p=s.phase
+ let [lo,hi]=p==='brake'?[-10,10]:p==='out'?[5,95]:[20,90]
+ if(!Number.isFinite(v)||v<lo||v>hi){put('tip','Enter a value between '+lo+' and '+hi+'.');input.focus();return}
+ let f=Number($('powerEdit').value),target=p==='brake'?v:v*1000
+ computing=true;course=null;deepHUD()
+ for(let el of $('lControls').querySelectorAll('input,select,button'))el.disabled=true
+ setTimeout(()=>{
+ let state=s
+ try{
+ if(build||s.phase!==p||input!==$('goalEdit'))return
+ let predicted=aim(s,f,target)
+ if(predicted&&Math.abs(predicted.err)<(p==='brake'?.2:100))course=predicted
+ }finally{
+ computing=false
+ if(state===s&&input===$('goalEdit')&&!build){
+ for(let el of $('lControls').querySelectorAll('input,select,button'))el.disabled=false
+ $('lControls').querySelector('[data-act=execute]').disabled=!course
+ deepHUD()
+ if(!course)put('tip','No solution at this mass and thrust. Try a different target or retry the previous phase.')
+ }
+ }
+ },40)
+}
+function burnPanel(){
+ let b=s.program,waiting=s.phase==='phasing'
+ put('tick','T+'+clock(s.time));put('speed',rate+'×');$('speed').disabled=false
+ put('hint',waiting?'Parking orbit':missionPhase[b.mode])
+ $('tele').firstElementChild.textContent=waiting?'Ignition window':'Engine live'
+ $('fuel').firstElementChild.textContent='Selene'
+ let moon=b.mode!=='out'
+ $('measures').innerHTML=(waiting?stat('T−',clock(b.waiting)):stat('Time left',(b.duration-b.elapsed).toFixed(1),'s','good'))+stat('Thrust',s.force.toFixed(0),'kN')+stat('Flow',(s.force*1000/VE).toFixed(1),'kg/s')+stat('Load',s.load.toFixed(2),'g')
+ $('levels').innerHTML=stat('Fuel',(s.wet-DRY).toFixed(3),'t')+stat('Δv',Math.round(remaining(s)),'m/s')+stat('Altitude',alt(moon?s.l.h:s.h))+stat(moon?'Drift':'East',Math.round(moon?s.l.side:s.x),'m/s')+stat('Vertical',Math.round(moon?s.l.u:s.y),'m/s')
+ put('tip',waiting?'Coasting to the next launch window · no fuel flow':'Guided burn · '+b.elapsed.toFixed(1)+' / '+b.duration.toFixed(1)+' s · early cutoff changes the trajectory')
+}
+function burnFrame(s,delta){
+ let old=s.phase
+ if(old==='phasing')waitOrbit(s,delta*rate)
+ else{
+ unspent+=delta*rate
+ while(unspent>=dt&&!s.done&&s.phase==='firing'){thrustStep(s,dt);unspent-=dt}
+ }
+ if(!s.done&&s.phase!==old)lunarStage()
+}
+function burnScene(){
+ let b=s.program
+ if(b.mode==='out')backdrop(s,0,H,H+100)
+ else if(b.mode==='brake'||s.l.h>6000){space(s.time);lunaDisk(W*.5,H*1.43,H*.81)}
+ else if(surface.naturalWidth)c.drawImage(surface,0,0,W,H)
+ let k=Math.min(H*.28/84,W/210,3.1)
+ c.save()
+ c.translate(W/2,b.mode==='home'&&s.l.h<6000?H*(.75-.28*clamp(s.l.h/3000,0,1)):H*.46)
+ c.scale(k,k);c.rotate(b.mode==='out'?Math.PI/2:b.mode==='brake'?-Math.PI/2:0)
+ c.translate(0,28);lander(s.force)
+ c.restore()
+}
+function orbitTips(){
+ if(parking(s))return 'Orbit verified · press Transfer to separate the lunar ship'
+ if(s.stage===1&&s.uf<=0)return 'Upper stage empty · retry with more ascent Δv'
+ if(s.boost&&!s.bf)return 'Drop the empty boosters with Space'
+ if(s.stage===2&&!s.tf)return 'Separate the core, then press Z to restart'
+ if(s.h<35000)return 'Aim east · use the tilt button · ascent profile in §07'
+ if(s.x>7300)return 'Cut thrust with Pe ≥ 180 km and Ap ≤ 400 km'
+ if(s.gas===0)return 'Compare time to Ap with burn time · restart before apogee'
+ return 'Target Ap near 250 km · coast, then burn east'
+}
+function flightSummary(){
+ if(!s.parked)return ''
+ return '<div class="sep"></div>'+stat('Parking Pe / Ap',Math.round(s.parked[0]/1000)+' / '+Math.round(s.parked[1]/1000),'km')+s.burns.map(b=>stat({out:'Injection',brake:'Lunar brake',home:'Lunar ascent'}[b.mode],b.elapsed.toFixed(1)+' s · '+b.fuel.toFixed(2),'t')).join('')
+}
+
+
+function burnInput(){
+ let out=s.phase==='out',brake=s.phase==='brake',f=Number($('powerEdit').value)
+ let wait=course?.wait??(out?parkingWindow(s,f).wait:0)
+ let burn=course?.secs??0
+ let max=(s.wet-DRY)*VE/f
+ let dir=out?'East along the local horizon':brake?'Opposite lunar east':'Up from the lunar surface'
+ modal('Manual burn','<b class="good">'+dir+'</b><p>'+f+' kN · '+(f*1000/VE).toFixed(2)+' kg/s · available '+max.toFixed(3)+' s</p>'+
+ (out?'<label class="setfield">Ignition delay (s)<input type="number" step="any" id="waitFor" min="0" max="12000" value="'+wait.toFixed(5)+'"></label>':'')+
+ '<label class="setfield">Burn duration (s)<input type="number" step="any" id="runFor" min="0" value="'+burn.toFixed(7)+'"></label><p id="burnText">Preview uses the same thrust law as flight. For a starting point, compute a target first, then fine-tune the timing here.</p><div class="actions"><button class="minor" data-act="close">Cancel</button><button class="primary" data-act="previewBurn">Preview</button></div>')
+}
+function manualPlan(){
+ let out=s.phase==='out',brake=s.phase==='brake',f=Number($('powerEdit').value)
+ let wait=out?$('waitFor').valueAsNumber:0,secs=$('runFor').valueAsNumber
+ if(!(wait>=0&&wait<=12000&&secs>0&&secs*f/VE<s.wet-DRY)){put('burnText','Enter a positive duration within the fuel budget. Delay must be 0–12,000 s.');return}
+ let path=plan(s,f,secs,out?{base:drift(s.pnt,wait),wait}:null)
+ if(!path){put('burnText','Surface impact during this burn. Shorten the duration.');return}
+ course=path;course.manual=true
+ $('goalEdit').value='';$('lControls').querySelector('[data-act=execute]').disabled=false
+ closeModal();deepHUD()
+}
+function execKey(a){
+ if(a==='manualBurn'){burnInput();return true}
+ if(a==='previewBurn'){manualPlan();return true}
+ if(a==='abort'){finishBurn(s);if(!s.done)lunarStage();else end();return true}
+ return false
+}
+
 const categories=['Capsule','Upper stage','Fuel tank','Main engine','Boosters'],stripes=['#66cfff','#68e0be','#ffb341','#ff835a','#a38bfd']
 let cfg=presets[1].slice(1),id=0,auto=true,build=true,s,mapOn=false,start=0,mode='',historyList=[],volatile=false,rate=1,autoSpeed=true,keys={},last=0,unspent=0,lastRender=0,selectedPart=0
 const speeds=[1,3,10,30,100],put=(k,t)=>{$(k).textContent=t},show=(k,v)=>$(k).hidden=!v
@@ -999,9 +1296,9 @@ try{historyList=JSON.parse(localStorage.getItem('orbit-lab-academy-v2')||'[]');i
 function num(n){return String(n).padStart(2,'0')}
 function clock(t){return num(Math.floor(t/3600))+':'+num(Math.floor(t/60)%60)+':'+num(Math.floor(t)%60)}
 function stat(label,value,unit='',cl=''){return '<div class="stat"><span>'+label+'</span><b class="'+cl+'">'+value+' <em>'+unit+'</em></b></div>'}
-function setPreset(i){cfg=presets[i].slice(1);garage()}
-function valid(){return id>=5||s.twr>1&&(id!==2||cfg[0]===2)}
-function garage(){systemOn=false;checkpoint=null;document.body.classList.remove("deep","planning");
+function setPreset(i){if(id===6)return newAssembly();cfg=presets[i].slice(1);garage()}
+function valid(){return id===5||((id!==6||chosen.every(Boolean))&&s.twr>1)&&(id!==2||cfg[0]===2)}
+function garage(){document.body.classList.toggle('assembly',id===6);systemOn=false;checkpoint=null;document.body.classList.remove("deep","planning");
  closeModal();build=true;s=create(cfg,id,auto);mapOn=false
  for(let k of ['build','nav','tools'])show(k,true)
  for(let k of ['flight','flightHead'])show(k,false)
@@ -1015,7 +1312,7 @@ function garage(){systemOn=false;checkpoint=null;document.body.classList.remove(
  $('status').className='flex '+(valid()?'good':'bad')
  $('status').innerHTML='<i class="dot"></i>'+(valid()?'READY':'HOLD')
  $('launch').disabled=!valid()
- put('launchText',valid()?'Launch':s.twr<=1?'Low TWR':'Fit Relay');lunarHangar()
+ put('launchText',valid()?'Launch':s.twr<=1?'Low TWR':'Fit Relay');lunarHangar();assembly()
 }
 function modal(title,html,type='dialog',locked=false){
  mode=type;keys={};show('shade',true);$('dialog').innerHTML='<div class="title">'+title+(locked?'':'<button data-act="close" aria-label="Close">'+svg('close')+'</button>')+'</div>'+html;$('dialog').scrollTop=0
@@ -1024,7 +1321,7 @@ function closeModal(){mode='';show('shade',false);last=performance.now();keys={}
 function choice(a,n,d,selected=false,pic=false){
  return '<button class="choice '+(selected?'selected':'')+'" data-act="'+a+'">'+(pic?'<canvas width="64" height="64"></canvas>':'')+'<span>'+n+'<small>'+d+'</small></span>'+svg('right')+'</button>'
 }
-function partMenu(i){
+function partMenu(i){if(id===6)return heavyPart(i);
  selectedPart=i
  modal('Select · '+categories[i],parts[i].map(([name,m,f,t,isp],n)=>{
  let detail=m?'Dry mass '+m+' t':'Omit part'
@@ -1038,7 +1335,7 @@ function partMenu(i){
  $('dialog').querySelectorAll('canvas').forEach((e,n)=>partArt(e,i,n))
 }
 function missionMenu(){
- modal('Mission select','<p>Select a mission to load its recommended vehicle. Earth rockets are customizable. The two lunar missions use a fixed Selene kit.</p>'+missions.map(([n,d],j)=>choice('mission'+j,num(j+1)+'  '+n+(historyList.some(h=>h.id===j&&h.win)?'  ✓':''),d,id===j,true)).join(''))
+ modal('Mission select','<p>Earthrise starts with an empty pad. Build the vehicle and fly the full expedition. Moonfall is a separate landing drill.</p>'+missions.map(([n,d],j)=>choice('mission'+j,num(j+1)+'  '+n+(historyList.some(h=>h.id===j&&h.win)?'  ✓':''),d,id===j,true)).join(''))
  $('dialog').querySelectorAll('canvas').forEach((e,n)=>patch(e,n))
 }
 function plotHistory(s){
@@ -1066,22 +1363,22 @@ const lessons=[
 ['05 · Controls & instruments','<b>Space</b> launches, separates one stage, releases a ready satellite or opens the parachute. Liquid engines can restart. Solids burn until empty or discarded. Stage separation closes the liquid throttle.','<b>A / D</b> adjust target tilt. Tap the angle to set an exact value while paused. The attitude system tracks up to 8°/s. <b>W / S</b> change throttle. <b>X / Z</b> select zero or full. <b>M</b> toggles the map. <b>P / Esc</b> pauses. <b>T</b> cycles warp. <b>1</b> restores real time.','Warp drops near key events. Higher rates are available while coasting. The help button freezes flight. Flight tips explain the readings but never move a control. Flight logs are stored locally.'],
 ['06 · Model & limits','Earth is a rotating sphere of radius 6,371 km. μ = 398,600.436 km³/s². The equatorial pad moves east at 465 m/s. A fourth-order Runge–Kutta solver advances the planar equations at 0.05 s for local flight, with variable steps up to 360 s during transfers.','The map shows an instantaneous two-body orbit without future burns or drag. The burn estimate at Ap assumes horizontal thrust, no staging delay and no gravity losses. The sky, tower, flames and debris are illustrations. Use the map and instruments for navigation.','This is a teaching model. It uses a density table, still co-rotating air, fixed drag areas by stage, ideal restarts, simplified attitude control and automatic capsule stabilization. No lift, wind, terrain or structural flex. Vehicles and limits are fictional.','<a target="_blank" rel="noopener" href="https://ssd.jpl.nasa.gov/sats/phys_par/">JPL · Gravity</a>　<a target="_blank" rel="noopener" href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/">NASA · Rocket equation</a>　<a target="_blank" rel="noopener" href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">NASA · Orbits</a>']]
 lessons.push(
-['07 · Lunar flight','<b>Moonfall</b> is a standalone landing drill. Select −25 to slow the initial descent. At 150 m select −8 and below 40 m select −2. Vertical speed targets are in m/s. The throttle slider overrides the target. Coast shuts the engine down. The controller trims drift with up to 32% of the available acceleration. No parachute works here.','<b>Earthrise</b> starts in a 250 km parking orbit with the assembled Selene. Plan a prograde burn toward the moving Moon. The blue path predicts a coast with both gravity sources. The gold ring marks the Moon at arrival. Aim for a positive lunar Pe around 20–30 km. Change Δv in steps of 1, 0.1, 0.01 or 0.001 m/s. Try 3121 m/s first, then fine tune. Commit spends propellant. Coast to encounter advances along the calculated trajectory.','At closest approach, enter a braking Δv equal to your signed drift. Check the residual. A negative drift needs a negative correction. Press Brake to commit and enter live descent.'],
-['08 · Powered landing','The Selene engine delivers up to 90 kN. Hover costs about 1.62 m/s of Δv every second. At constant mass, stopping distance is roughly v² / [2(F/m − g)]. Start braking well before this limit. The radar does not include reaction time.','From 27 km, coast to about 9 km, then use −80. Switch to −25 around 1.6 km, −8 around 150 m and −2 around 40 m. Touchdown needs ≤ 3 m/s total speed and ≤ 1 m/s lateral drift. Save at least 2.6 km/s of Δv for Earth.','<b>Practice</b> Use the pause menu to retry the latest planning or descent checkpoint. Full restart resets propellant. Lunar planning pauses time. The flight clock runs during coast and descent.'],
-['09 · Return & ablation','Earthrise uses a direct departure along the local lunar vertical. Your landing longitude changes the required burn. Begin near 2520 m/s. Raise Δv if Earth Pe is too high, using the live forecast. Aim for a vacuum Earth Pe of 40–55 km. A change of 0.01 m/s can shift Pe by kilometers.','At 160 km altitude the lander is discarded and the shield turns into the flow. A steep entry can exceed 18 g. A shallow one can skip out or consume the ablator. A single-pass return is required. Watch heat flux, heat dose and remaining mass. Deploy below 5 km once speed and pressure are safe.','The Sutton–Graves approximation scales with √(density / nose radius) × speed³. Flux above 145 kW/m² consumes the sacrificial layer over 4 m² with an effective 12 MJ/kg heat sink. The 1.4 m nose radius, cooling allowance and material limits are game parameters. There is no radiative shock heating or internal heat conduction.','<a href="https://ntrs.nasa.gov/citations/19720003329" target="_blank" rel="noopener">NASA · Stagnation heating</a>'],
-['10 · Earth–Moon model','The planar circular restricted three-body model uses a 384,400 km Earth–Moon separation. The Moon has radius 1,737.4 km and μ = 4,902.8 km³/s². Both sources act continuously. Earth-centered coordinates include the indirect acceleration of Earth toward the Moon. Moon rotation is synchronous.','Selene uses a 4 t dry mass with an Atlas capsule. Injection, braking and departure are ideal instantaneous impulses, with mass ratio exp(Δv / 4450 m/s). Descent uses finite thrust and variable mass. The transfer forecast integrates to first closest approach or the entry boundary. Coast playback follows this solution.','The local orbit map is a two-body estimate. The system view exaggerates body sizes. Illustrations and the lander camera are not to scale. No Sun, eccentric lunar orbit, terrain or real date-specific ephemeris is modeled.'])
+['07 · Earthrise from the pad','<b>Build.</b> Fit all five slots. A tested launcher uses Selene, Zenith, H-1500, Crown and Twin lift. Your upper stage carries the entire fueled lander. Launch TWR must exceed one. Check ascent and lunar Δv separately. The lander remains sealed until orbit.','<b>Ascent.</b> With this stack keep 0° to T+10 s. Set tilt 10° at 10 s, 30° at 40 s, 50° at 75 s, 70° at 115 s. Drop empty boosters. Cut when predicted Ap reaches about 250 km and set tilt to 90°. Use X to cut and Z to restart. Angle selection pauses the clock.','<b>Insert.</b> Watch To Ap and Burn. If Burn is 170 s, try restarting about 99 s before Ap. Drop the core when empty and immediately restart the upper stage. Approach circular speed with little vertical motion. Cut thrust with both Ap and Pe between 180 and 400 km, flying east. Transfer releases the launcher and keeps your actual orbit and mission time.','<b>Transfer.</b> Choose a Moon Pe in km and a main engine thrust. Compute predicts ignition time and burn duration. Try a 25–30 km approach on the first flight. Arm the burn, then coast to ignition. The controller tracks the eastward tangent. Change time warp or cut early at your own risk. Coast to encounter advances the unpowered trajectory.'],
+['08 · Lunar braking & landing','At closest approach, choose a final drift near 0 m/s. Compute and ignite. The ship thrusts against local horizontal motion. Gravity and altitude continue changing during braking. A lower thrust takes longer and shifts your landing longitude.','<b>Descent.</b> Watch vertical speed and stopping distance v² / [2(F/m − g)]. From about 27 km coast to 9 km, command −80 m/s, then −25 near 1.6 km, −8 near 150 m and −2 near 40 m. Leave margin. The engine also needs thrust to trim drift. Manual throttle overrides the speed target.','<b>Land.</b> Touch down at total speed ≤ 3 m/s and drift ≤ 1 m/s. Keep at least 2.8 km/s in reserve. The pause menu lets you retry phases already reached. Moonfall is a separate practice drill starting at 1,800 m. Start that drill at −25 m/s, then control final descent as above.'],
+['09 · Lunar ascent & Earth entry','Choose an Earth vacuum perigee. Try 40–55 km. Plot shows the predicted return. Compute solves for the engine cutoff time from your actual landing site and remaining fuel. Ignite starts vertical ascent from the rotating surface. Lunar gravity reduces the speed gained during the burn.','At 160 km Earth altitude, Selene releases the 2.4 t Atlas capsule. A steep approach can exceed 18 g. A shallow one can consume the 56 kg ablator or skip out. Descend below 5 km with airspeed ≤ 125 m/s and Q ≤ 6.5 kPa, then press Space for the chute.','The Sutton–Graves model scales convective flux with √(density / nose radius) × speed³. Flux above 145 kW/m² consumes a 4 m² sacrificial layer at an effective 12 MJ/kg. Nose radius 1.4 m and material limits are game parameters. Radiative heating and internal conduction are omitted.'],
+['10 · Finite thrust & gravity','Earth and Moon follow a planar circular restricted three-body model at 384,400 km separation. Lunar radius is 1,737.4 km and μ is 4,902.8 km³/s². Earth-centered motion includes indirect acceleration. The Moon is tidally locked.','Selene has 4 t dry mass including the capsule. Main thrust is selectable from 250 to 390 kN, with up to 90 kN used in landing mode. Exhaust speed is 4,450 m/s. Fuel flow equals thrust divided by exhaust speed. Integration advances position, velocity and remaining mass throughout each maneuver. Planning and aiming hold the clock. Steering and engine restart are idealized.','The planner estimates burn lengths by numerical search. The Manual button lets you enter burn duration directly, plus the delay to ignition for departure. Compute can supply a starting estimate. A 0.01 s change may shift the encounter by hundreds of kilometers. Steering tracks the chosen maneuver direction for all three burns. Press X to cut early. Cutoff ends thrust immediately, preserving current position and velocity. Warp accelerates simulated time. Vehicle artwork is illustrative. No terrain, Sun, inclination or date-specific ephemeris is modeled.'])
 
-function help(i=s.phase==="entry"||s.phase==="home"?8:s.phase==="descent"?7:id>=5?6:id===0?0:id===1?2:3){
+function help(i=s.phase==="entry"||s.phase==="home"?8:s.phase==="descent"?7:s.phase==="brake"||id===5?7:id===6?6:id===0?0:id===1?2:3){
  modal('Flight manual',lessons.map(([title,...body],j)=>'<details '+(i===j?'open':'')+'><summary>'+title+'</summary>'+body.map(t=>'<p>'+t+'</p>').join('')+'</details>').join('')+'<div class="actions"><button class="minor" data-act="close">'+(build?'Back to hangar':'Resume flight')+'</button></div>')
 }
-function launch(){
+function launch(){previousPoint=null;document.body.classList.remove('deep','planning');
  closeModal();flashTime=0;debris=[];s=create(cfg,id);build=false;mapOn=false;rate=3;unspent=0
  for(let k of ['nav','tools','build'])show(k,false)
  for(let k of ['flight','flightHead'])show(k,true)
  put('target',missions[id][0]);checkpoint=null;systemOn=false;show('controls',true);show('lControls',false);if(s.phase)lunarStage();else refresh()
 }
 function pause(){
- if(!build&&!mode)modal('Flight paused','<p>'+missions[id][1]+'</p>'+choice('close','Resume',clock(s.time)+' · '+alt(s.h))+choice('help','Flight manual','Review the physics and practice profiles.')+(checkpoint?choice('checkpoint','Retry phase','Return to '+missionPhase[checkpoint.phase]+'.'):'')+choice('launch','Restart flight','Launch the same vehicle again.')+choice('garage','Hangar','Discard this attempt and change the vehicle.'),'pause')
+ if(!build&&!mode)modal('Flight paused','<p>'+missions[id][1]+'</p>'+choice('close','Resume',clock(s.time)+' · '+alt(s.h))+choice('help','Flight manual','Review the physics and practice profiles.')+(previousPoint?choice('previous','Previous phase','Go back to '+missionPhase[previousPoint.phase]+'.'):'')+(checkpoint?choice('checkpoint','Retry phase','Return to '+missionPhase[checkpoint.phase]+'.'):'')+choice('launch','Restart flight','Launch the same vehicle again.')+choice('garage','Hangar','Discard this attempt and change the vehicle.'),'pause')
 }
 function alt(h){return !isFinite(h)?'Escape':Math.abs(h)<1000?Math.round(h)+' m':(h/1000).toFixed(1)+' km'}
 function end(){
@@ -1091,11 +1388,17 @@ function end(){
  let log={id,win:s.win,max:s.max,v:s.vmax,t:s.time,cfg:cfg.slice(),date:new Date().toISOString().slice(0,10)}
  historyList.unshift(log);historyList=historyList.slice(0,50)
  if(!volatile)try{localStorage.setItem('orbit-lab-academy-v2',JSON.stringify(historyList))}catch{volatile=true}
- modal(s.win?'Mission complete':'Flight review','<b class="good">'+missions[id][0]+'</b><p>'+reason+'</p>'+traceCard(s)+(s.touchSpeed!==undefined?stat('Lunar contact',s.touchSpeed.toFixed(2),'m/s'):'')+stat('Max Earth altitude',alt(s.max))+stat('Peak inertial speed',Math.round(s.vmax),'m/s')+stat('Max Q',(s.maxq/1000).toFixed(1),'kPa')+stat('Peak load',s.maxg.toFixed(1),'g')+(s.dose>0?stat('Peak heat flux',(s.peakHeat/1e6).toFixed(2),'MW/m²')+stat('Ablator lost',(s.initialShield-s.shield).toFixed(1),'kg'):'')+stat('Flight time',clock(s.time))+(s.h===0?stat('Impact speed',s.air.toFixed(1),'m/s'):stat('Ap / Pe',alt(s.ap)+' / '+alt(s.pe)))+'<div class="actions"><button class="minor" data-act="garage">Hangar</button>'+(checkpoint&&!s.win?'<button class="minor" data-act="checkpoint">Retry phase</button>':'')+'<button class="primary" data-act="'+(s.win?(id<6?'mission'+(id+1):'missions'):'launch')+'">'+(s.win?(id<6?'Next mission':'Missions'):'Retry')+'</button></div>','result',true);plotHistory(s)
+ modal(s.win?'Mission complete':'Flight review','<b class="good">'+missions[id][0]+'</b><p>'+reason+'</p>'+traceCard(s)+flightSummary()+(s.touchSpeed!==undefined?stat('Lunar contact',s.touchSpeed.toFixed(2),'m/s'):'')+stat('Max Earth altitude',alt(s.max))+stat('Peak inertial speed',Math.round(s.vmax),'m/s')+stat('Max Q',(s.maxq/1000).toFixed(1),'kPa')+stat('Peak load',s.maxg.toFixed(1),'g')+(s.dose>0?stat('Peak heat flux',(s.peakHeat/1e6).toFixed(2),'MW/m²')+stat('Ablator lost',(s.initialShield-s.shield).toFixed(1),'kg'):'')+stat('Flight time',clock(s.time))+(s.h===0?stat('Impact speed',s.air.toFixed(1),'m/s'):stat('Ap / Pe',alt(s.ap)+' / '+alt(s.pe)))+'<div class="actions"><button class="minor" data-act="garage">Hangar</button>'+(checkpoint&&!s.win?'<button class="minor" data-act="checkpoint">Retry phase</button>':'')+'<button class="primary" data-act="'+(s.win?(id<6?'mission'+(id+1):'missions'):'launch')+'">'+(s.win?(id<6?'Next mission':'Missions'):'Retry')+'</button></div>','result',true);plotHistory(s)
 }
 let flashTime=0
 function announce(t){eventMsg(s,t);flashTime=performance.now()+2500}
 function actionStage(){
+ if(parking(s)){departStack(s);lunarStage();return}
+ if(s.id===6&&!s.phase&&!s.boost&&s.stage===1){
+ if(s.uf<=0)fail(s,'Upper stage depleted outside the parking band. Revisit your gravity turn or change the stack.')
+ else announce('Need prograde orbit · Pe ≥ 180 km · Ap ≤ 400 km · cut thrust')
+ return
+ }
  if(s.id===2&&!s.sat&&band(s,380000,480000)){addDebris(s,'sat');release(s);return}
  if(s.stage){addDebris(s,s.boost?'boost':s.stage);separate(s);flashTime=performance.now()+2100;rate=Math.min(rate,3)}
  else if(safe(s)){deploy(s);flashTime=performance.now()+2100}
@@ -1107,10 +1410,10 @@ function aimMenu(){
 function handle(a){
  if(lunarAction(a))return;let n=+a.slice(-1)
  if(a.startsWith('part'))return partMenu(n)
- if(a.startsWith('choose')){cfg[selectedPart]=n;return garage()}
+ if(a.startsWith('choose')){cfg[selectedPart]=n;if(id===6)chosen[selectedPart]=true;return garage()}
  if(/^mission\d/.test(a)){id=n;return setPreset(missions[id][2])}
  if(/^preset\d/.test(a))return setPreset(n)
- if(a.startsWith('logitem')){let h=historyList[+a.slice(7)];id=h.id;cfg=h.cfg.slice();return garage()}
+ if(a.startsWith('logitem')){let h=historyList[+a.slice(7)];id=h.id;if(id===6)chosen.fill(true);cfg=h.cfg.slice();return garage()}
  if(a.startsWith('tilt')||a==='apply'){s.aim=clamp(a==='apply'?Number($('deg').value):Number(a.slice(4)),-180,180);closeModal();refresh();return}
  switch(a){
  case 'toggle':auto=!auto;garage();break
@@ -1148,7 +1451,7 @@ window.addEventListener('keydown',e=>{
  if(k==='Escape'||k==='KeyP'){if(e.repeat)return;if(mode)handle('close');else pause();return}
  if(mode||e.ctrlKey||e.metaKey||e.altKey)return
  if(k==='Space'){e.preventDefault();if(!e.repeat)handle(build?'launch':'stage');return}
- if(build)return; if(inMoon()){if(k==='KeyT'&&!e.repeat)handle('speed');if(k==='Digit1')rate=1;return}
+ if(build)return; if(inMoon()){if(k==='KeyX'&&!e.repeat&&s.phase==='firing'){handle('abort');return}if(k==='KeyT'&&!e.repeat)handle('speed');if(k==='Digit1')rate=1;return}
  if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyX','KeyZ'].includes(k)&&s.stage){
  e.preventDefault();keys[k]=true
  if(k==='KeyX')s.gas=0;else if(k==='KeyZ'){s.gas=1;rate=Math.min(3,rate)}else rate=1
@@ -1174,6 +1477,7 @@ function estimate(s){
  return Infinity
 }
 function tips(s){
+ if(s.id===6&&!s.phase)return auto?orbitTips():missions[id][1]
  if(s.chute)return 'Canopy deployed · target ≤ 9 m/s'
  if(safe(s)&&!s.stage)return 'Recovery window open · deploy chute'
  if(s.q>65000&&s.stage)return 'High dynamic pressure · reduce throttle'
@@ -1197,11 +1501,11 @@ function refresh(){
  $('measures').innerHTML=stat('Altitude',alt(s.h),'','good')+stat('Inertial',Math.round(s.v),'m/s')+stat('Vertical',Math.round(s.y),'m/s')+stat('East',Math.round(s.x),'m/s')+stat('Air',Math.round(s.air),'m/s')+stat('Tilt',Math.round(s.a)+'°')+stat('Q',(s.q/1000).toFixed(1),'kPa',s.q>65000?'bad':'')+stat('Load',s.load.toFixed(1),'g')
  function bar(n,x,max){let v=Math.ceil(x/max*100);return stat(n,v+'%')+'<div class="bar"><i style="width:'+v+'%"></i></div>'}
  $('levels').innerHTML=(s.boost?bar('SRB',s.bf,s.b[2]):'')+(s.stage===2?bar('Core',s.tf,s.t[2]):'')+(s.stage&&s.u[2]?bar('Upper',s.uf,s.u[2]):'')+stat('Δv',Math.round(budget(s)),'m/s')+'<div class="sep"></div>'+stat('Ap',alt(s.ap),'','good')+stat('Pe',alt(s.pe))+stat('To Ap',s.eta<1e5?Math.round(s.eta)+' s':'—')+stat('Circular',Math.round(vc),'m/s')+stat('Burn',burn===null?'—':isFinite(burn)?Math.round(burn)+' s':'Low Δv')+(id===4?stat('Energy',(s.energy/1e6).toFixed(2),'MJ/kg'):'')
- put('hint',s.phase==='entry'&&s.heat>145000?'Thermal entry':s.pass?'Orbit verified':s.chute?'Recovery':!s.stage?'Capsule':s.force?'Powered flight':'Coasting')
+ put('hint',parking(s)?'Orbit verified':s.phase==='entry'&&s.heat>145000?'Thermal entry':s.pass?'Orbit verified':s.chute?'Recovery':!s.stage?'Capsule':s.force?'Powered flight':'Coasting')
  show('finish',false)
  put('tip',performance.now()<flashTime&&s.msg?s.msg:tips(s))
  $('gas').disabled=!s.stage;$('gas').value=Math.round(s.gas*100);put('percent','Throttle '+Math.round(s.gas*100)+'%')
- put('stage',id===2&&!s.sat&&band(s,380000,480000)?'Release':s.boost?'Drop SRB':s.stage===2?'Drop core':s.stage?'Separate':s.chute?'Open':'Chute')
+ $('stage').classList.toggle('ready',!!parking(s));put('stage',parking(s)?'Transfer':s.id===6&&!s.phase&&s.stage===1?'Orbit check':id===2&&!s.sat&&band(s,380000,480000)?'Release':s.boost?'Drop SRB':s.stage===2?'Drop core':s.stage?'Separate':s.chute?'Open':'Chute')
  $('stage').disabled=s.chute
  for(let el of ['ccw','cw','angle','cut'])$(el).disabled=!s.stage
  put('angle',Math.round(s.aim)+'°');put('cut',s.gas?'Cutoff':'Ignite');put('map',mapOn?'Ship':'Map');thermalHUD()
@@ -1227,25 +1531,25 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 window.addEventListener('resize',()=>{resize();paintMission(s,build)})
-let landedView=false,course=null,checkpoint=null,systemOn=false,fast=1
-const missionPhase={out:'Translunar injection',brake:'Lunar braking',home:'Earth departure',coastOut:'To the Moon',coastIn:'To Earth',descent:'Powered descent',entry:'Earth entry'}
+let previousPoint=null,landedView=false,course=null,checkpoint=null,systemOn=false,fast=1
+const missionPhase={phasing:'Phasing coast',firing:'Main burn',out:'Translunar injection',brake:'Lunar braking',home:'Earth departure',coastOut:'To the Moon',coastIn:'To Earth',descent:'Powered descent',entry:'Earth entry'}
 const inMoon=()=>s.phase&&s.phase!=='entry'
 function lunarHangar(){
- let on=id>=5
+ let on=id===5
  document.body.classList.toggle('lunarBuild',on)
- $('ready').lastElementChild.textContent=on?(id===5?'LUNAR SIM':'EARTH ORBIT'):'PAD 01  /  EQUATOR'
+ $('ready').lastElementChild.textContent=on?'LUNAR SIM':'PAD 01  /  EQUATOR'
  if(!on)return
  put('model','Selene  /  Mission kit')
- put('launchText',id===5?'Begin descent':'Plan transfer')
+ put('launchText','Begin descent')
  $('numbers').innerHTML=stat('Wet mass',s.mass.toFixed(1),'t')+stat('Engine',FMAX,'kN')+stat('Dry mass',DRY,'t')+stat('Ideal Δv',Math.round(remaining(s)),'m/s')+stat('Ablator',s.shield,'kg')
- let rows=[['Spacecraft','Selene',0,0],['Vacuum engine','Lumen 90',3,2],['Propellant',(s.wet-DRY).toFixed(1)+' t',2,0],['Entry capsule','Atlas',0,0],['Flight plan',id===5?'Training':'Round trip',1,0]]
+ let rows=[['Spacecraft','Selene',0,0],['Vacuum engine','Lumen 90',3,2],['Propellant',(s.wet-DRY).toFixed(1)+' t',2,0],['Entry capsule','Atlas',0,0],['Flight plan','Training',1,0]]
  $('parts').innerHTML=rows.map(([k,n],i)=>'<button class="row" data-act="help" style="--stripe:'+stripes[i]+'"><canvas width="52" height="52"></canvas><span><small>'+k+'</small>'+n+'</span>'+svg('book')+'</button>').join('')
  $('parts').querySelectorAll('canvas').forEach((el,i)=>{if(i===0)art(el,()=>{c.scale(.55,.55);c.translate(0,33);lander()});else partArt(el,rows[i][2],rows[i][3])})
  lunaDiskBadge()
 }
 function lunaDiskBadge(){art($('badge'),()=>{disk(0,0,31,gold);disk(0,0,29,ink);lunaDisk(-4,2,18);star(15,-16,light);star(20,-6,gold)})}
 function quick(k,t){return '<button class="control" data-act="'+k+'">'+t+'</button>'}
-function mark(){checkpoint=structuredClone(s);checkpoint.logged=false}
+function mark(){if(checkpoint&&checkpoint.phase!==s.phase)previousPoint=checkpoint;checkpoint=structuredClone(s);checkpoint.logged=false}
 function lunarStage(){
  systemOn=false;course=null;unspent=0;rate=1;keys={};mapOn=false;fast=1
  landedView=s.phase==='home';show('finish',false);$('flight').classList.remove('mapping');let p=s.phase,box=$('lControls')
@@ -1255,10 +1559,10 @@ function lunarStage(){
  if(!inMoon()){refresh();return}
  if(['out','home','brake','descent'].includes(p))mark()
  if(p==='out'||p==='home'||p==='brake'){
- let val=p==='out'?3120:p==='home'?2520:Math.round(s.l.side*.95)
- box.innerHTML='<div class="delta"><label for="dvEdit">'+(p==='brake'?'Brake':'Burn')+' Δv · m/s</label><input autocomplete="off" id="dvEdit" type="number" step="0.001" value="'+val+'"></div><div class="deltaSteps">'+quick('less','−')+'<select id="increment" aria-label="Change increment">'+[10,1,.1,.01,.001].map(x=>'<option '+(x===1?'selected':'')+'>'+x+'</option>').join('')+'</select>'+quick('more','+')+'</div>'+quick('guide','Guide')+(p==='home'?quick('switchView','Plot'):'')+quick('execute',p==='brake'?'Brake':'Commit')
- $('dvEdit').oninput=preview
- preview()
+ openPlanner(p,box)
+ }else if(p==='phasing'||p==='firing'){
+ rate=p==='firing'?5:100
+ box.innerHTML=quick('speed','Time warp')+(p==='phasing'?quick('toWindow','Coast to ignition'):quick('endBurn','Cut off now'))
  }else if(p==='descent'){
  box.innerHTML='<div class="speeds">'+[['free','Coast'],['80','−80'],['25','−25'],['8','−8'],['2','−2']].map(([k,t])=>quick('drive'+k,t)).join('')+'</div><label id="manualGas"><small id="manVal">Manual throttle</small><input type="range" min="0" max="100" value="0" id="manualRange"></label>'
  $('manualRange').oninput=()=>{s.manual=true;s.drive=null;s.gas=$('manualRange').value/100;rate=1}
@@ -1268,33 +1572,26 @@ function lunarStage(){
  }
  deepHUD()
 }
-function preview(){
- let v=Number($('dvEdit').value),out=s.phase==='out',brake=s.phase==='brake'
- if(!Number.isFinite(v)||!$('dvEdit').value||Math.abs(v)>remaining(s)||(!brake&&(v<0||v>4000))){
- course=null
- }else{
- course=out?departure(v):brake?{}:homeburn(s.pnt,v,0)
- course.dv=v
- }
- $('lControls').querySelector('[data-act=execute]').disabled=!course
- deepHUD()
-}
+
 function lunarAction(a){
  if(a==='system'){systemOn=!systemOn;mapOn=systemOn;refresh();return true}
+ if(a==='previous'&&previousPoint){checkpoint=previousPoint;previousPoint=null;a='checkpoint'}
  if(a==='checkpoint'&&checkpoint){closeModal();s=structuredClone(checkpoint);lunarStage();return true}
  if(a==='moon'){id=6;setPreset(1);return true}
- if(!inMoon())return false
+ if(!inMoon())return false; if(execKey(a))return true
  if(a==='switchView'){landedView=!landedView;document.querySelector('[data-act=switchView]').textContent=landedView?'Plot':'Surface';return true}
- if(a==='guide'){help(s.phase==='home'?8:6);return true}
+ if(a==='guide'){help();return true}
+ if(a==='solve'){compute();return true}
+ if(a==='toWindow'&&s.phase==='phasing'){waitOrbit(s,s.program.waiting);lunarStage();return true}
+ if(a==='endBurn'&&s.phase==='firing'){finishBurn(s);if(!s.done)lunarStage();else end();return true}
  if(a==='speed'||a==='warp'){
  if(s.phase==='descent')rate=rate===1?3:rate===3?10:1
  if(s.route)fast=(fast+1)%4
- }else if(a==='arrival'&&s.route){cruise(s,1e7);if(!s.done)lunarStage();else end()}
+ if(s.phase==='firing')rate=rate===1?5:rate===5?15:1
+ if(s.phase==='phasing')rate=rate===100?500:rate===500?1000:100
+ }else if(a==='arrival'&&s.route){cruise(s,1e7);if(!s.done)lunarStage();else end();return true}
  else if(a==='execute'&&course){
- if(s.phase==='brake')stopBurn(s,course.dv);else startRoute(s,course,course.dv)
- if(!s.done)lunarStage()
- }else if(a==='less'||a==='more'){
- $('dvEdit').value=(Number($('dvEdit').value)+(a==='more'?1:-1)*Number($('increment').value)).toFixed(3);preview()
+ ignite(s,course);lunarStage()
  }else if(a.startsWith('drive')){
  s.manual=false;s.drive=a==='drivefree'?null:-Number(a.slice(5));s.gas=0
  if(s.drive===-2)rate=1
@@ -1303,7 +1600,7 @@ function lunarAction(a){
  if(!s.done)deepHUD()
  return true
 }
-function deepHUD(){
+function deepHUD(){if(s.program){burnPanel();return}
  let p=s.phase,b=s.l,desc=p==='descent',fly=!!s.route,out=p==='out',brake=p==='brake',d=course
  put('tick','T+'+clock(s.time));put('speed',fly?['1k×','5k×','20k×','50k×'][fast]:desc?rate+'×':'Hold')
  $('speed').disabled=!desc&&!fly
@@ -1325,23 +1622,23 @@ function deepHUD(){
  read=stat('Earth',alt(s.h))+stat('Moon',alt(b.h))+stat('ETA',((r.p[4]-s.time)/3600).toFixed(1),'h')
  tip='Ballistic coast · both gravity fields active'
  }else if(!d){
- read=stat('Burn','Invalid','','bad');tip='Choose a finite burn within the fuel budget.'
- }else if(brake){
- let rest=b.side-d.dv
- read=stat('Moon',alt(b.h))+stat('Drift',b.side.toFixed(1),'m/s')+stat('After burn',rest.toFixed(1),'m/s',Math.abs(rest)<=2?'good':'bad')
- tip='Cancel lateral drift before powered descent · aim within 1 m/s'
+ read=stat('Mass',s.wet.toFixed(2),'t')+stat('Height',alt(out?s.h:s.l.h))
+ tip=computing?'Solving trajectory…':out?'Set Moon Pe · try 25–30 km · then Compute':brake?'Target near-zero drift at cutoff · then Compute':'Aim for Earth Pe 40–55 km · then Compute'
  }else{
- let v=out?d.f.h:d.pe,ok=out?v>1e4&&v<=45e3:v>39500&&v<55000
- read=stat(out?'Moon Pe':'Earth Pe',d.miss?'Miss':alt(v),'',ok&&!d.miss?'good':'bad')+stat('Flight',(d.elapsed/3600).toFixed(1),'h')+stat('Arrival',Math.round(Math.hypot(d.f.b,d.f.u)),'m/s')
- tip=out?'Aim for 10–45 km above the Moon · fine tune Δv to 0.001 m/s':'Aim for Earth Pe 40–55 km · higher Δv generally lowers Pe'
+ read=stat('Burn',d.secs.toFixed(2),'s','good')+stat('Flow',(d.power*1000/VE).toFixed(1),'kg/s')+stat('Fuel cost',(s.wet-d.left).toFixed(2),'t')
+ if(out)read+=stat('Wait',clock(d.wait))
+ if(brake)aux+=stat('Drift',d.f.side.toFixed(2),'m/s')+stat('Height',alt(d.f.h))
+ else aux+=stat(out?'Moon Pe':'Earth Pe',alt(out?d.f.h:d.pe),'','good')
+ aux+=stat('After',Math.round(VE*Math.log(d.left/DRY)),'m/s')
+ tip=d.manual?(d.miss?'Manual plan · no encounter in the prediction window':'Manual plan · verify the forecast before ignition'):out?'Arm burn to release the clock and coast to ignition':brake?'Ignite for retrograde braking · watch the radar after cutoff':'Ignite to lift off · check predicted Earth Pe first'
  }
- if(p==='home')aux+=stat('Surface','Moon','','good');if(d&&!fly&&!desc)aux+=stat('After burn',Math.round(remaining(s)-Math.abs(d.dv)),'m/s')
  $('measures').innerHTML=read
  $('levels').innerHTML=stat('Fuel',(s.wet-DRY).toFixed(2),'t')+stat('Δv',Math.round(remaining(s)),'m/s')+aux
  put('tip',tip)
 }
 function deepFrame(delta,t){
- if(s.route){
+ if(s.program)burnFrame(s,delta)
+ else if(s.route){
  let p=s.phase;cruise(s,delta*[1000,5000,20000,50000][fast])
  if(s.phase!==p&&!s.done)lunarStage()
  }else if(s.phase==='descent'){
@@ -1353,7 +1650,7 @@ function deepFrame(delta,t){
  }
  if(s.phase!=='descent'&&!s.done)lunarStage()
  }
- if(t-lastRender>90){deepHUD();lastRender=t}
+ if(!inMoon())return; if(t-lastRender>90){deepHUD();lastRender=t}
  if(s.done&&!s.logged)end()
 }
 function thermalHUD(){
@@ -1371,8 +1668,9 @@ function thermalHUD(){
 function paintMission(s,build){
  if(build&&s.phase){lunarScene(s,true);return}
  if(!build&&inMoon()){
- if(s.phase==='descent'||s.phase==='brake'||s.phase==='home'&&landedView)lunarScene(s,false)
- else systemMap(s,s.route||course)
+ if(s.phase==='firing')burnScene()
+ else if(s.phase==='descent'||s.phase==='brake'||s.phase==='home'&&landedView)lunarScene(s,false)
+ else if(s.phase==='phasing')systemMap(s,null);else systemMap(s,s.route||course)
  return
  }
  if(!build&&systemOn){systemMap(s,null);return}
@@ -1385,5 +1683,6 @@ function paintMission(s,build){
 }
 
 resize();logo($('logo'));garage();requestAnimationFrame(frame)
+
 
 </script></body></html>
