@@ -36,6 +36,26 @@ html{scroll-behavior:auto}
 #library .active,#library .row small{color:#a2dcff}
 @media(max-width:650px) and (orientation:portrait){#hub nav{flex-direction:column;gap:4svh}#hub canvas{width:min(67vw,31svh)}.horizon{width:66vw;transform:translateY(-26%)}}
 @media(prefers-reduced-motion:reduce){#hub canvas{transition:none}}
+
+.choices a,.choices a:is(:hover,:focus-visible){border:0;background:none;border-radius:0;color:#ffe0b8;display:inline-flex;width:auto;gap:14px;letter-spacing:.07em}
+.choices a:after{content:'⟶';transition:translate .4s}
+.choices a:hover:after{translate:9px}
+#hub:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 51% 14%,#fff 0 1px,#fff4cd 2px,#fac17d55 5px,#efae6910 5%,transparent 26%)}
+#hub nav a{position:relative;transition:color .4s}
+#hub nav a:first-child{top:7svh}
+#hub nav a:last-child{top:-8svh}
+#hub nav a:last-child canvas{width:min(32vw,46svh,425px)}
+#hub canvas{transition:filter .7s,transform .8s cubic-bezier(.2,.8,.3,1)}
+#hub nav a:is(:hover,:focus-visible) canvas{filter:brightness(1.13) drop-shadow(0 0 18px #ffc39142);transform:scale(1.075)}
+#hub nav a:last-child:is(:hover,:focus-visible) canvas{filter:brightness(1.12) drop-shadow(0 0 18px #7bcfff45)}
+#hub nav a:first-child{rotate:none}
+@media(max-width:650px) and (orientation:portrait){
+ #hub nav a:first-child{top:0;left:-12vw}
+ #hub nav a:last-child{top:0;left:13vw}
+ #hub nav a:last-child canvas{width:min(58vw,27svh)}
+ #hub:before{background:radial-gradient(circle at 76% 19%,#fff 1px,#ffcf9d77 3px,transparent 73px)}
+}
+@media(prefers-reduced-motion:reduce){#hub canvas,.choices a:after{transition:none}}
 </style>
 <body>
 <canvas id=stars aria-hidden=true></canvas>
@@ -161,32 +181,135 @@ function terrain(x,y){
  for(let a=.51;a>.003;a*=.52){v+=a*noise(x,y);let t=x;x=x*1.65+y*1.24;y=y*1.65-t*1.24}
  return v
 }
-function world(canvas,ice){
- const g=canvas.getContext('2d'),r=248
- g.translate(360,360)
- const color=ice?'107,198,255':'255,138,73'
- let halo=g.createRadialGradient(0,0,r-1,0,0,355)
- for(const [pos,alpha] of [[0,.45],[.12,.16],[1,0]])halo.addColorStop(pos,'rgba('+color+','+alpha+')')
- g.fillStyle=halo;g.fillRect(-360,-360,720,720)
- const im=g.getImageData(112,112,496,496)
+const clamp=x=>Math.max(0,Math.min(1,x))
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+function sphere(canvas,ice){
+ const g=canvas.getContext('2d'),r=248,N=1024
+ const tex=new Uint8ClampedArray(N*512*4)
+ for(let y=0;y<512;y++)for(let x=0;x<N;x++){
+  const lat=(y/512-.5)*Math.PI,lon=x/N*Math.PI*2
+  const u=x/64+ice*36,v=y/58
+  const fade=clamp((x-864)/160)
+  function layer(a,b,k){
+   const t=terrain(a,b)
+   return fade?t+(terrain(a-16*k,b)-t)*fade:t
+  }
+  let f=layer(u,v,1),h=layer(u+f*1.6,v+f*1.2,1),w=layer(u*2.7+h*3,v*3+f*3,2.7)
+  const pole=clamp((Math.abs(lat)-1.23+f*.32)*9)
+  const i=(y*N+x)*4
+  let land=clamp((h-.555)*115),sand=clamp((w-.4)*4)
+  let cloud=clamp((w+f*.24-.618)*6)
+  const rough=(rand()-.5)*16
+  let m=.28+f*.61+w*.68+Math.sin(55*h)*.09
+  tex[i]=ice?16+land*(38+74*sand):204*m
+  tex[i+1]=ice?58+land*(36+54*sand):83*m+40*sand
+  tex[i+2]=ice?121+land*(sand*22-50)+h*54:44*m+40*sand
+  for(let k=0;k<3;k++)tex[i+k]=tex[i+k]*(1-pole)+239*pole+rough
+  tex[i+3]=255*cloud*(ice?.96:.21)
+ }
+ const im=g.createImageData(496,496),data=im.data
+ const samples=new Float32Array(496*496*6)
+ let n=0
  for(let j=0;j<496;j++)for(let i=0;i<496;i++){
   let x=(i-r)/r,y=(j-r)/r,z=Math.sqrt(1-x*x-y*y)
   if(!z)continue
-  let u=x*4+z*1.4+ice*34,v=y*4-z*.8
-  let f=terrain(u,v),h=terrain(u+f*2,v+f*3),w=terrain(u*2+h*3,v*2+f*3)
-  let light=Math.max(0,-.58*x-.71*y+.34*z)**.7
-  let rim=(1-z)**3,grain=(rand()-.5)*14
-  let cloud=Math.min(1,Math.max(0,(w-.54)*6))
-  let rgb=ice?(h>.565?[117,175,190]:[15,75,148]):[222,92,47]
-  let m=ice?cloud:Math.max(0,(h-.46)*3)
-  let shade=ice?.55+f:.4+1.1*w+.25*Math.sin(34*h)
-  for(let k=0;k<3;k++)im.data[(j*496+i)*4+k]=[9,14,24][k]+grain+light*shade*(rgb[k]*(1-m)+[255,232,201][k]*m)+rim*(ice?[94,192,255]:[255,167,97])[k]*(light+.35)
-  im.data[(j*496+i)*4+3]=255
+  const dir=ice?-1:1,tilt=ice?.31:-.2
+  const a=x*Math.cos(tilt)+y*Math.sin(tilt),b=y*Math.cos(tilt)-x*Math.sin(tilt)
+  const dot=dir*.69*x-.61*y+.39*z
+  const lit=clamp(dot+.04)**.62,edge=(1-z)**3
+  const shine=ice?Math.pow(clamp(-.42*x-.36*y+.831*z),68)*87:0
+  samples[n++]=(j*496+i)*4
+  samples[n++]=Math.floor((Math.asin(b)/Math.PI+.5)*511)*N
+  samples[n++]=(Math.atan2(a,z)/tau+.5)*N
+  samples[n++]=lit
+  samples[n++]=edge*(.24+lit*1.25)
+  samples[n++]=shine
  }
- g.putImageData(im,112,112)
- document.querySelectorAll('.horizon')[ice].getContext('2d').drawImage(canvas,0,0)
+ const color=ice?'107,198,255':'255,138,73'
+ let halo=g.createRadialGradient(360,360,r-1,360,360,351)
+ for(const [pos,alpha] of [[0,.64],[.075,.2],[.38,.06],[1,0]])halo.addColorStop(pos,'rgba('+color+','+alpha+')')
+ g.fillStyle=halo;g.fillRect(0,0,720,720);data.set(g.getImageData(112,112,496,496).data)
+ const rim=ice?[90,179,255]:[255,158,70]
+ const header=document.querySelectorAll('.horizon')[ice].getContext('2d')
+ let turn=ice?260:610,rate=1
+ return function render(dt){
+  rate+=(canvas.parentElement.matches(':hover')?2.3-rate:1-rate)*.12
+  turn+=dt*.008*rate
+  for(let j=0;j<n;j+=6){
+   const i=samples[j],row=samples[j+1],u=samples[j+2]+turn
+   const x=u|0,f=u-x,l=samples[j+3],edge=samples[j+4]
+   const p=(row+(x&1023))*4,b=(row+((x+1)&1023))*4
+   const c=(tex[p+3]+f*(tex[b+3]-tex[p+3]))/255
+   const light=l*(1-c),white=samples[j+5]+l*c*264+6
+   for(let k=0;k<3;k++)data[i+k]=white+3*k+light*(tex[p+k]+f*(tex[b+k]-tex[p+k]))+edge*rim[k]
+   data[i+3]=255
+  }
+  g.putImageData(im,112,112)
+  header.clearRect(0,0,720,720);header.drawImage(canvas,0,0)
+ }
 }
-worlds.forEach((el,i)=>world(el,i))
+const globes=worlds.map(sphere)
+globes.forEach(draw=>draw(0))
+let spinTime=0
+function spin(now){
+ if(now-spinTime>=40&&!paused&&!still.matches&&!document.hidden&&flight.hidden){
+  const dt=Math.min(85,now-spinTime);spinTime=now
+  if(view===pages[1])globes.forEach(draw=>draw(dt))
+  else if(view===pages[2]||view===pages[3]){if(scrollY<300)globes[view===pages[2]?0:1](dt)}
+ }
+ requestAnimationFrame(spin)
+}
+requestAnimationFrame(spin)
+const mist=document.createElement('canvas')
+mist.width=mist.height=512
+const mg=mist.getContext('2d'),fog=mg.createImageData(512,512)
+for(let i=0;i<512*512;i++){
+ const x=i%512/56,y=(i>>9)/56,f=terrain(x,y),c=terrain(x*2+f*3,y*2+f*3)
+ fog.data.set([255,248,237,clamp((c-.31)*2.4)*255],i*4)
+}
+mg.putImageData(fog,0,0)
+function descent(from,to,token,reverse,target){
+ const W=innerWidth,H=innerHeight,R=Math.hypot(W,H),d=Math.min(1.5,devicePixelRatio)
+ flight.width=W*d;flight.height=H*d;fx.scale(d,d);flight.hidden=false
+ const hub=q('#hub'),ice=target===worlds[1]
+ const start=performance.now(),duration=reverse?1480:2350
+ if(reverse){hub.hidden=false;hub.style.visibility='hidden'}
+ const box=target.getBoundingClientRect(),x0=box.left+box.width/2,y0=box.top+box.height/2+(reverse?scrollY:0)
+ target.style.visibility='hidden'
+ const tint=ice?'113,180,225':'228,148,97'
+ let changed=false
+ function frame(now){
+  if(token!==run)return
+  const t=clamp((now-start)/duration),p=reverse?1-t:t
+  if(!changed&&(reverse?p<=.69:p>=.69)){
+   changed=true;from.hidden=true;from.style.cssText='';to.hidden=false;to.style.visibility='';view=to;scrollTo(0,0)
+  }
+  const s=ease(clamp(p/.51)),depth=clamp(p/.75)
+  const x=mix(x0,W/2,s),y=mix(y0,H/2,s)
+  const width=box.width*Math.pow(R*4.6/box.width,depth*depth)
+  fx.clearRect(0,0,W,H)
+  if(p<.69){
+   hub.style.opacity=1-ease(clamp(p/.46))
+   hub.style.transform='translate('+((W/2-x0)*s)+'px,'+((H/2-y0)*s)+'px) scale('+(1+s*.38)+')'
+   fx.drawImage(target,x-width/2,y-width/2,width,width)
+  }else{
+   to.style.transform=reverse?'':'translateY('+(1-ease(clamp((p-.69)/.31)))*24+'px)'
+  }
+  const haze=ease(clamp((p-.37)/.29))*(1-ease(clamp((p-.71)/.29)))
+  if(haze>0){
+   fx.fillStyle='rgba('+tint+','+haze+')';fx.fillRect(0,0,W,H)
+   for(let i=0;i<3;i++){
+    const a=clamp((p-.4-i*.068)/.42),size=R*(1+2.5*a*a)
+    fx.globalAlpha=Math.sin(a*Math.PI)**2*.85
+    fx.drawImage(mist,(W-size)/2+(size-W)*.42*Math.sin(i*3.6+a),(H-size)/2+(size-H)*.42*Math.cos(i*2+a),size,size)
+   }
+   fx.globalAlpha=1
+  }
+  if(t<1)requestAnimationFrame(frame)
+  else finish(to)
+ }
+ requestAnimationFrame(frame)
+}
 const flight=q('#flight'),fx=flight.getContext('2d')
 let view,run=0
 const stars=Array.from({length:820},()=>[rand()*tau,rand(),rand()])
@@ -198,14 +321,14 @@ function travel(from,to,token){
  const reverse=to.id==='home'||from.id!=='home'&&to.id==='hub'
  const dest=reverse?from:to
  const target=dest.id==='gamesView'?worlds[0]:dest.id==='library'?worlds[1]:null
- let rect=target&&!reverse?target.getBoundingClientRect():null
+ if(target&&(from===pages[1]||to===pages[1]))return descent(from,to,token,reverse,target)
  const start=performance.now(),duration=reverse?850:target?1480:1320
  let switched=false
  function frame(now){
   if(token!==run)return
   const t=Math.min(1,(now-start)/duration),p=reverse?1-t:t
   const speed=Math.sin(Math.PI*t)**2
-  if(!switched&&t>=.5){switched=true;from.hidden=true;from.style.cssText='';to.hidden=false;view=to;scrollTo(0,0);if(reverse&&target)rect=target.getBoundingClientRect()}
+  if(!switched&&t>=.5){switched=true;from.hidden=true;from.style.cssText='';to.hidden=false;view=to;scrollTo(0,0);}
   const el=switched?to:from
   el.style.opacity=1-ease(Math.min(1,Math.min(t,1-t)*2))
   el.style.transform='scale('+(1+(reverse?-1:1)*(switched?-.22:.46)*speed)+')'
@@ -223,15 +346,6 @@ function travel(from,to,token){
    fx.beginPath();fx.moveTo(x*radius,y*radius);fx.lineTo(x*(radius+len),y*(radius+len));fx.stroke()
   }
   fx.restore()
-  if(target){
-   const k=p**3,side=target===worlds[0]?-1:1
-   const size=rect?rect.width:W<=650&&H>W?Math.min(W*.67,H*.31):Math.min(W*.37,H*.54,485)
-   const x=mix(rect?rect.left+size/2:cx+side*W*.2,cx,ease(Math.min(1,p*2)))+side*k*R*.85
-   const y=mix(rect?rect.top+size/2:cy,cy,ease(Math.min(1,p*2)))-k*R*.29
-   const width=size+R*2.15*k
-   fx.globalAlpha=ease(Math.min(1,p*5))*ease(Math.min(1,(1-p)*4))
-   fx.drawImage(target,x-width/2,y-width/2,width,width);fx.globalAlpha=1
-  }
   if(t<1)requestAnimationFrame(frame)
   else finish(to)
  }
@@ -239,12 +353,13 @@ function travel(from,to,token){
 }
 const pages=[q('#home'),q('#hub'),q('#gamesView'),q('#library')]
 function finish(next){
- flight.hidden=true
+ worlds.forEach(w=>w.style.visibility="");flight.hidden=true
  for(const el of pages){el.hidden=el!==next;el.style.cssText='';el.inert=false}
  if(view)next.querySelector('a').focus({preventScroll:true})
  view=next;scrollTo(0,0)
 }
 function route(){
+ if(!flight.hidden)finish(view)
  ++run
  const next=pages[({orbit:1,games:2,work:2,notes:3})[location.hash.slice(1)]||0]||pages[0]
  if(dlg.open)dlg.close()
@@ -257,6 +372,7 @@ history.scrollRestoration='manual'
 onhashchange=route;route()
 
 </script></body></html>
+
 
 
 
