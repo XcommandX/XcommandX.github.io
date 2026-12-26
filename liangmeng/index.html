@@ -34,7 +34,7 @@ html{scroll-behavior:auto}
 #library .horizon{mask-image:linear-gradient(black 42%,transparent 64%)}
 #library input{background:#090e17c9}
 #library .active,#library .row small{color:#a2dcff}
-@media(max-width:650px) and (orientation:portrait){#hub nav{flex-direction:column;gap:4svh}#hub canvas{width:min(67vw,31svh)}.horizon{width:66vw;transform:translateY(-26%)}}
+@media(max-width:650px) and (orientation:portrait){#hub nav{flex-direction:column-reverse;gap:4svh}#hub canvas{width:min(67vw,31svh)}.horizon{width:66vw;transform:translateY(-26%)}}
 @media(prefers-reduced-motion:reduce){#hub canvas{transition:none}}
 
 .choices a,.choices a:is(:hover,:focus-visible){border:0;background:none;border-radius:0;color:#ffe0b8;display:inline-flex;width:auto;gap:14px;letter-spacing:.07em}
@@ -56,11 +56,11 @@ html{scroll-behavior:auto}
  #hub:before{background:radial-gradient(circle at 76% 19%,#fff 1px,#ffcf9d77 3px,transparent 73px)}
 }
 @media(prefers-reduced-motion:reduce){#hub canvas,.choices a:after{transition:none}}
-</style>
+#solar{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}#hub:before{display:none}#home{isolation:isolate}</style>
 <body>
 <canvas id=stars aria-hidden=true></canvas>
 
-<div id=home>
+<canvas id=solar aria-hidden=true></canvas><div id=home>
 <section><div><h1>Liangmeng Xie</h1><nav class=choices><a href="#orbit">Enter</a></nav></div>
 
 <canvas id=planet tabindex=0 role=slider aria-label="Ring tilt in degrees" aria-valuemin="-50" aria-valuemax="15" aria-valuenow="-23" title="Drag to tilt · Click or press Space to pause or resume"></canvas></section>
@@ -284,6 +284,7 @@ function descent(from,to,token,reverse,target){
   if(!changed&&(reverse?p<=.69:p>=.69)){
    changed=true;from.hidden=true;from.style.cssText='';to.hidden=false;to.style.visibility='';view=to;scrollTo(0,0)
   }
+  scenery.style.opacity=1-ease(clamp(p/.48))
   const s=ease(clamp(p/.51)),depth=clamp(p/.75)
   const x=mix(x0,W/2,s),y=mix(y0,H/2,s)
   const width=box.width*Math.pow(R*4.6/box.width,depth*depth)
@@ -312,7 +313,95 @@ function descent(from,to,token,reverse,target){
 }
 const flight=q('#flight'),fx=flight.getContext('2d')
 let view,run=0
-const stars=Array.from({length:820},()=>[rand()*tau,rand(),rand()])
+const scenery=q('#solar'),sc=scenery.getContext('2d')
+const belt=Array.from({length:440},()=>[rand()*tau,rand(),rand()])
+const giant=document.createElement('canvas')
+giant.width=giant.height=400
+{
+ const g=giant.getContext('2d'),im=g.createImageData(400,400)
+ for(let j=0;j<400;j++)for(let i=0;i<400;i++){
+  const x=(i-200)/199,y=(j-200)/199,z=Math.sqrt(1-x*x-y*y)
+  if(!z)continue
+  const v=y-.12*z+.025*noise(x*6,y*13)
+  const stripe=.54+.22*Math.sin(v*19)+.1*Math.sin(v*53)+.13*noise(x*7,v*120)
+  const l=clamp(.77*x-.52*y+.26*z)**.55
+  im.data.set([11+231*l,15+(103+118*stripe)*l,23+(54+136*stripe)*l,255],(j*400+i)*4)
+ }
+ g.putImageData(im,0,0)
+}
+function solar(p,boxes,drawBodies){
+ const W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio,2),m=Math.min(W,H),portrait=W<=650&&H>W
+ if(scenery.width!==Math.round(W*d)||scenery.height!==Math.round(H*d)){
+  scenery.width=Math.round(W*d);scenery.height=Math.round(H*d);sc.setTransform(d,0,0,d,0,0)
+ }
+ sc.clearRect(0,0,W,H)
+ const sx=W*mix(portrait?.64:.46,portrait?.47:.52,p),sy=H*mix(.125,.145,p)
+ const r=m*(.009+.018*p)
+ const sun=sc.createRadialGradient(sx,sy,0,sx,sy,r*10)
+ for(const [pos,color] of [[0,'#fff'],[.084,'#fff7cd'],[.098,'#ffcb78'],[.105,'#ffc15a96'],[.18,'#ffa23c44'],[.45,'#fba54214'],[1,'#ffc95e00']])sun.addColorStop(pos,color)
+ sc.fillStyle=sun;sc.fillRect(0,0,W,H)
+ function path(x,y,alpha){
+  const ratio=portrait?.74:.36,a=Math.hypot(x-sx,(y-sy)/ratio)
+  sc.strokeStyle='rgba(235,207,165,'+alpha+')'
+  sc.lineWidth=.85;sc.beginPath();sc.ellipse(sx,sy,a,a*ratio,0,0,tau);sc.stroke()
+ }
+ const points=[0,1].map(i=>{
+  const b=boxes?.[i],f=1/(1+(1-p)*(i?9:13))
+  const tx=b?b.left+b.width/2:W*(i?.72:.29),ty=b?b.top+b.height/2:H*(i?.4:.54)
+  const x=mix(sx+(i?1:-1)*m*.063,tx,p*(.62+.38*p))
+  const y=mix(sy+m*(i?.064:.1),ty,p*(.44+.56*p))
+  const size=mix(m*(i?.033:.027),b?.width||m*.4,(f-1/(i?10:14))/(1-1/(i?10:14)))
+  path(x,y,.11+p*.095)
+  return [x,y,size]
+ })
+ const spread=m*(.146+p*.49+p**4*1.9)
+ sc.fillStyle='#cebba6'
+ for(const [a,b,c] of belt){
+  const rr=spread*(1+.17*b)
+  sc.globalAlpha=(.11+.42*c)*(1-p)
+  const size=(.5+c)*(1+2*p)
+  sc.fillRect(sx+Math.cos(a)*rr*1.8,sy+Math.sin(a)*rr*.82,size,size)
+ }
+ sc.globalAlpha=1
+ if(drawBodies){
+  for(const i of [1,0]){
+   const [x,y,size]=points[i]
+   sc.drawImage(worlds[i],x-size/2,y-size/2,size,size)
+  }
+  const k=p/(1.08-p),jr=m*(.031+.14*k)
+  const jx=sx-m*(.154+.53*k),jy=sy+m*(.152+.37*k)
+  if(jx+jr>0){path(jx,jy,.11);sc.drawImage(giant,jx-jr,jy-jr,jr*2,jr*2)}
+ }
+}
+function background(){
+ if(!flight.hidden)return
+ if(view===pages[0])solar(0,null,true)
+ else if(view===pages[1])solar(1,worlds.map(w=>w.getBoundingClientRect()),false)
+ else sc.clearRect(0,0,innerWidth,innerHeight)
+}
+onresize=()=>{space();background()}
+function approach(from,to,token){
+ const reverse=to===pages[0],home=pages[0],hub=pages[1]
+ scrollTo(0,0)
+ for(const el of [home,hub]){
+  el.hidden=false;el.style.position='fixed';el.style.inset='0';el.style.width=document.body.clientWidth+'px';el.style.margin='auto'
+ }
+ worlds.forEach(w=>w.style.visibility='hidden')
+ const boxes=worlds.map(w=>w.getBoundingClientRect())
+ const start=performance.now()
+ function frame(now){
+  if(token!==run)return
+  const t=clamp((now-start)/(reverse?1950:2650)),p=ease(reverse?1-t:t)
+  solar(p,boxes,true)
+  home.querySelector('section>div').style.opacity=1-ease(clamp(p/.14))
+  home.style.opacity=1-ease(clamp((p-.12)/.31))
+  home.style.transform='translate('+p*96+'vw,'+p*54+'vh) scale('+(1+2.2*p)+')'
+  hub.style.opacity=ease(clamp((p-.88)/.12))
+  if(t<1)requestAnimationFrame(frame)
+  else finish(to)
+ }
+ frame(start)
+}
 const mix=(a,b,t)=>a+(b-a)*t
 const ease=t=>t*t*(3-2*t)
 function travel(from,to,token){
@@ -322,41 +411,17 @@ function travel(from,to,token){
  const dest=reverse?from:to
  const target=dest.id==='gamesView'?worlds[0]:dest.id==='library'?worlds[1]:null
  if(target&&(from===pages[1]||to===pages[1]))return descent(from,to,token,reverse,target)
- const start=performance.now(),duration=reverse?850:target?1480:1320
- let switched=false
- function frame(now){
-  if(token!==run)return
-  const t=Math.min(1,(now-start)/duration),p=reverse?1-t:t
-  const speed=Math.sin(Math.PI*t)**2
-  if(!switched&&t>=.5){switched=true;from.hidden=true;from.style.cssText='';to.hidden=false;view=to;scrollTo(0,0);}
-  const el=switched?to:from
-  el.style.opacity=1-ease(Math.min(1,Math.min(t,1-t)*2))
-  el.style.transform='scale('+(1+(reverse?-1:1)*(switched?-.22:.46)*speed)+')'
-  el.style.transformOrigin='50% '+(scrollY+H/2)+'px'
-  fx.clearRect(0,0,W,H)
-  fx.fillStyle='rgba(4,9,19,'+speed*.96+')';fx.fillRect(0,0,W,H)
-  const cx=W/2,cy=H/2
-  fx.save();fx.translate(cx,cy);fx.rotate(p*.16)
-  for(const [a,b,c] of stars){
-   const z=(b+2.4*(1-ease(p)))%1
-   const radius=R*.044/(z+.027),len=radius*(.005+speed*.48)
-   const x=Math.cos(a),y=Math.sin(a)
-   fx.lineWidth=.6+c*1.55;fx.strokeStyle=(c>.78?'#ffcea1':c>.36?'#c7e4ff':'#7499c8')
-   fx.globalAlpha=Math.min(1,speed*3)*(1-z)*(.4+c*.6)
-   fx.beginPath();fx.moveTo(x*radius,y*radius);fx.lineTo(x*(radius+len),y*(radius+len));fx.stroke()
-  }
-  fx.restore()
-  if(t<1)requestAnimationFrame(frame)
-  else finish(to)
- }
- requestAnimationFrame(frame)
+ if(from===pages[0]&&to===pages[1]||from===pages[1]&&to===pages[0])return approach(from,to,token)
+ finish(to)
 }
 const pages=[q('#home'),q('#hub'),q('#gamesView'),q('#library')]
 function finish(next){
+ q('#home section>div').style.opacity=1
+ scenery.style.opacity=1
  worlds.forEach(w=>w.style.visibility="");flight.hidden=true
  for(const el of pages){el.hidden=el!==next;el.style.cssText='';el.inert=false}
  if(view)next.querySelector('a').focus({preventScroll:true})
- view=next;scrollTo(0,0)
+ view=next;scrollTo(0,0);background()
 }
 function route(){
  if(!flight.hidden)finish(view)
