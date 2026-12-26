@@ -1,47 +1,5 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LiangmengXie · Games and Notes</title>
-<link rel=stylesheet href=katex.min.css>
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:auto;width:min(1160px,90%);background:#fff3df;color:#162347;font:16px/1.7 Arial,"Microsoft YaHei",sans-serif;--blue:#143dbc}a,button{color:inherit;text-decoration:none;cursor:pointer}button,input{background:none;border:none;font:inherit}a:hover,button:hover{color:var(--blue)}header,nav,section,aside,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:85px;border-bottom:1px solid}nav{gap:30px;font-size:15px}strong{font: bold 24px Georgia;letter-spacing:-1px}strong i{color:var(--blue);font-size:32px;vertical-align:middle}section{position:relative;padding:80px 0;isolation:isolate}section img{position:absolute;right:-4%;width:64%;z-index:-1;mix-blend-mode:darken}small{font: bold 12px monospace;letter-spacing:2px;color:var(--blue)}small b{color:#df4222}h1{font:normal clamp(56px,7.6vw,108px)/1 Georgia;letter-spacing:-.066em;margin:24px 0;color:var(--blue)}h1 i{color:#df4222}p{margin:0 0 32px;font-size:17px}section a{display:inline-block;padding:10px 22px;background:var(--blue);color:white;border-radius:30px;margin-right:20px}section a:hover{color:white;background:#15234b}section a+a{background:none;color:inherit;padding:6px 0;border-radius:0;border-bottom:1px solid}section a+a:hover{background:none;color:var(--blue)}aside,footer{border-top:1px solid;padding:22px 0}h2{margin:0;font-size:28px}h2 span{font:italic 21px Georgia;color:var(--blue);margin-left:12px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:55px}main img{width:100%;aspect-ratio:1.72;object-fit:cover;border-radius:5px;transition:.25s}main a:hover img{transform:translateY(-5px)}h3{margin:6px 0;font-size:22px}h3 b{float:right;color:var(--blue)}em{font-style:normal;color:#5c5a58;font-size:14px}input{border-bottom:1px solid;width:200px}button{padding:6px 14px;color:inherit}.active{background:var(--blue);color:white!important;border-radius:24px}.row{padding:16px 4px;border-bottom:1px solid #17244a38;gap:15px}.row span{flex:1}.row b{color:var(--blue)}#list{margin:20px 0 50px}dialog{width:min(850px,96%);background:#fffbf3;color:inherit;border:0;padding:0 5%;max-height:90vh}dialog::backdrop{background:#10193199}dialog header{position:sticky;top:0;background:inherit;z-index:2;height:60px}article{white-space:pre-wrap;overflow-wrap:anywhere;padding:25px 0;line-height:2}article a{color:var(--blue);text-decoration:underline}.katex-display{overflow:auto;padding:6px}body:has(dialog[open]){overflow:hidden}
-@media(max-width:800px){section{display:block;padding:35px 0 15px}section img{position:static;width:100%;margin-top:20px}h1{font-size:13.7vw}p{font-size:14px}nav{gap:14px;font-size:14px}strong{font-size:19px}header{height:68px}main{grid-template-columns:1fr}aside{align-items:start;gap:12px;flex-direction:column}input{width:100%}.row em{display:none}h2{font-size:23px}section a{margin-right:10px}small{font-size:11px}dialog header{height:auto;min-height:60px}dialog button{flex:none}}
-
-body{width:min(960px,90%);background:#fcfcfb;color:#20232a;--blue:#3054a8}
-header{height:112px;border:0}strong{font:normal clamp(25px,4vw,43px) Georgia;letter-spacing:-.05em}
-aside,footer,.row{border-color:#dedfdf}aside{padding:24px 0 18px}h2{font-size:21px}h3{font-size:18px;font-weight:500}main{gap:20px;margin-bottom:42px}main img{border-radius:8px}em,footer,nav{font-size:14px;color:#666}
-dialog{background:white}input{border-color:#ccc;font-size:14px}.row{padding:13px 0}.row small{font-weight:400}.active{background:#e9eef8;color:#254486!important}button{font-size:14px}
-@media(max-width:650px){header{height:86px}nav{gap:10px;font-size:13px}main{gap:26px}aside{padding:16px 0}}
-dialog header b{line-height:1.25}article{line-height:1.75}#filters{display:flex}#filters button{padding:6px 10px}@media(max-width:480px){.row{gap:8px}.row small{letter-spacing:0;font-size:11px}#filters button{font-size:13px}nav{gap:8px}strong{font-size:22px}}</style>
-<header><strong>LiangmengXie</strong><nav><a href="#work">Games</a><a href="#notes">Notes</a></nav></header>
-<aside id=work><h2>Games</h2></aside><main></main>
-<aside id=notes><h2>Study Notes</h2><input type=search placeholder="Search notes" aria-label="Search notes"></aside><div id=filters></div><div id=list></div><footer>© LiangmengXie<a href="#">Back to top ↑</a></footer>
-<dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog>
-<script src=games.js?v=ea19bc94a9114a31></script><script src=katex.min.js></script><script src=auto-render.min.js></script>
-<script>
-const q=s=>document.querySelector(s),dlg=q('dialog'),a=q('article')
-const descriptions=['Explore planets beyond Earth','Build a rocket and fly it into orbit','Trace the history of scientific discovery']
-games.forEach(([id,name,description,v],i)=>{
- const link=document.createElement('a'),cover=document.createElement('img'),heading=document.createElement('h3'),arrow=document.createElement('b'),caption=document.createElement('em')
- link.href=id+'/index.html?v='+v
- cover.src=(id.startsWith('library/')?id+'/cover.webp':id+'.webp')+'?v='+v
- cover.alt='';heading.textContent=name;arrow.textContent='↗';heading.append(arrow)
- caption.textContent=descriptions[i]||description
- link.append(cover,heading,caption);q('main').append(link)
-})
-function read(n){
-q('dialog b').textContent=n[1];a.replaceChildren()
-for(let s of n[3].split(/(\[\[.*?\]\])/g)){
-if(s.startsWith('[[')){let [name,label]=s.slice(2,-2).split('|'),next=notes.find(x=>x[1]==name);if(next){let l=document.createElement('a');l.href='#notes';l.textContent=label||name;l.onclick=e=>{e.preventDefault();read(next)};a.append(l);continue}s=label||name}
-a.append(s.replace(/^#+ +/gm,'').replace(/\*\*(.*?)\*\*/g,'$1'))
-}
-if(!dlg.open)dlg.showModal()
-renderMathInElement(a,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false});dlg.scrollTop=0
-}
-let cat='All'
-function show(){
-let list=q('#list');list.replaceChildren()
-for(let n of notes.filter(n=>(cat=='All'||n[0]==cat)&&n.join(' ').toLowerCase().includes(q('input').value.trim().toLowerCase()))){
-let l=document.createElement('a');l.className='row';l.href='#notes';l.innerHTML='<small></small><span></span><em></em><b>↗</b>';[...l.children].slice(0,3).forEach((e,i)=>e.textContent=n[i]);l.onclick=e=>{e.preventDefault();read(n)};list.append(l)}
-if(!list.children.length)list.textContent='No matching notes'
-}
-for(let c of ['All','Physics','Mathematics']){let b=document.createElement('button');b.textContent=c+' '+notes.filter(n=>c=='All'||n[0]==c).length;b.onclick=()=>{q('.active')?.classList.remove('active');b.className='active';cat=c;show()};q('#filters').append(b)}
-q('input').oninput=show;q('#filters button').click()
-</script></html>
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>LiangmengXie</title><link rel="canonical" href="https://xcommandx.github.io/liangmeng/">
+<script>location.replace('./liangmeng/index.html'.replace('index.html',location.protocol==='file:'?'index.html':'')+location.search+location.hash)</script>
+<meta http-equiv="refresh" content="0;url=./liangmeng/">
+<a href="./liangmeng/">LiangmengXie — Games and Study Notes</a></html>
