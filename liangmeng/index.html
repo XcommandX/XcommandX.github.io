@@ -68,17 +68,64 @@ html{scroll-behavior:auto}
 #hub nav a:nth-child(2):hover{color:#a2dcff}
 #hub nav a:last-child:hover{color:#edc08e}
 #home h1{text-shadow:0 2px 18px #080e17}
-#folio{padding:32px 0;max-width:1100px;margin:auto}
-#folio h1{font-size:clamp(36px,4vw,68px)}
-#spreadBox{overflow:auto;max-height:70svh}
-#zoomPhoto{display:block;margin:auto;max-width:100%;cursor:zoom-in}
-#spread{width:100%;height:auto;aspect-ratio:auto;max-height:65svh;display:block;object-fit:contain;outline:none;border-radius:0}
-#spreadBox.large #zoomPhoto{width:1650px;max-width:none;cursor:zoom-out}
-#spreadBox.large img{max-height:none}
-#folio nav{justify-content:center;margin-top:12px}
-#folio nav button{font-size:25px;padding:8px 14px}
-button:disabled{opacity:.3;cursor:default}
+#folio{padding:26px 0 32px;max-width:1280px;margin:auto}
+#folio .horizon{width:min(39vw,500px);opacity:.65;mask-image:linear-gradient(black 36%,transparent 67%)}
+.exHead{display:flex;align-items:center;gap:32px;margin-bottom:26px}
+.exHead a{font-size:14px;color:#d7d7d7}
+.exHead h1{font:normal clamp(24px,2.3vw,34px) Georgia;margin:0;letter-spacing:-.04em}
+.exHead h1:before{content:'';display:inline-block;height:18px;border-left:1px solid #edbc8270;margin-right:32px}
+#exBody{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(310px,1fr);grid-template-rows:1fr auto;column-gap:5%;align-items:center}
+#frame{position:relative;display:grid;place-items:center;grid-area:1/1/3/2;width:100%;height:min(62svh,49vw);min-height:410px;cursor:zoom-in;touch-action:pan-y pinch-zoom}
+#folio img,#viewer img{border-radius:0;outline:none;aspect-ratio:auto;display:block}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#frame:focus-visible{outline:1px solid var(--gold)}
+#caption{padding:15px 0;align-self:center}
+#caption h2{font-size:clamp(35px,3.65vw,62px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+#caption h3{font:normal 17px/1.45 Georgia;color:var(--gold);margin:22px 0 12px;letter-spacing:0}
+#caption p{font:normal clamp(15px,1.15vw,18px)/1.72 Arial;color:#c9cfd9;max-width:44ch}
+#transport{display:flex;align-items:center;gap:22px;font:13px Consolas,monospace;letter-spacing:.13em;color:var(--gold);padding-top:15px}
+#transport button,#viewer button{font:26px/1 Georgia;color:#f3eadd;min-width:44px;height:44px;transition:color .3s}
+#transport button:hover,#viewer button:hover{color:var(--gold)}
+#strip{display:flex;gap:9px;margin:30px auto 0;justify-content:center;border-top:1px solid #ffffff21;padding:21px 0 9px;overflow:auto;scrollbar-width:none}
+#strip button{flex:1 0 0;min-width:0;max-width:80px;transition:opacity .38s;opacity:.49;border-bottom:2px solid transparent;padding-bottom:6px}
+#strip button[aria-current=true]{opacity:1;border-color:var(--gold)}
+#strip button:hover,#strip button:focus-visible{opacity:1}
+#strip img{width:100%;aspect-ratio:1.32;object-fit:cover}
+#viewer{background:#04070dfc;color:white;inset:0;margin:0;border:none;border-radius:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;overflow:hidden}
+#viewer[open]{display:grid;grid-template-rows:minmax(0,1fr) 64px}
+#zoomArea{overflow:auto;display:grid;touch-action:pan-y pinch-zoom}
+#zoomArea img{cursor:zoom-in;width:100%;height:100%;min-height:0;object-fit:contain;align-self:center}
+#zoomArea.large{display:block;touch-action:auto}
+#zoomArea.large img{cursor:zoom-out;width:max(165vw,1300px);height:auto;max-width:none}
+#viewer nav{justify-content:center;gap:22px;padding-bottom:env(safe-area-inset-bottom)}
+#viewer span{font:18px Georgia;text-align:center}
+#viewer .dismiss{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));border-radius:50%;background:#090e17bc}
+@media(max-width:900px){
+ #folio{padding:20px 0 32px}
+ .exHead{gap:18px;margin-bottom:18px}
+ .exHead h1:before{margin-right:18px}
+ #exBody{display:flex;flex-direction:column;gap:0}
+ #frame{order:0;height:min(48svh,105vw);min-height:0}
+ #transport{order:1;padding:6px 0;justify-content:space-between;width:100%;max-width:280px}
+ #caption{order:2;width:100%;padding:5px 0}
+ #caption h2{font-size:clamp(31px,7.6vw,45px)}
+ #caption h3{margin:13px 0 8px;font-size:17px}
+ #caption p{max-width:100%;font-size:16px;line-height:1.6}
+ #strip{justify-content:flex-start;margin-top:18px;padding-top:16px}
+ #strip button{flex:0 0 68px}
+ #viewer span{font-size:15px}
+ #viewer nav{gap:6px}
+}
+@media(max-width:900px) and (orientation:portrait){#frame:not(.vertical){height:67.5vw;max-height:48svh}}
+@media(max-width:380px){.exHead h1{font-size:21px}.exHead{gap:12px}.exHead h1:before{margin-right:12px}}
 @media(max-width:850px){#home section{justify-content:start;padding-top:29svh}#home h1{font-size:min(12vw,70px)}#hub nav a:nth-child(n){font-size:20px}}
+body:has(#folio:not([hidden])) #stars{opacity:.42}
+#stars{transition:opacity .65s}
+#folio img,#viewer img{transition:none}
+#strip button{touch-action:pan-x pan-y}
+#folio .exHead h1{text-shadow:0 2px 10px #050811}
+@media(max-width:650px){#folio .horizon{opacity:.4;width:36vw;transform:translateY(-34%)}}
+@media(prefers-reduced-motion:reduce){#stars{transition:none}}
 </style>
 <body>
 <canvas id=stars aria-hidden=true></canvas>
@@ -100,10 +147,17 @@ button:disabled{opacity:.3;cursor:default}
 <div id=library hidden><canvas class=horizon width=720 height=720></canvas><a href="#orbit">← Back</a><h1>Notes</h1><input type=search placeholder="Search titles and full text" aria-label="Search notes"><div id=filters></div><div id=list></div></div>
 
 
-<div id=folio hidden><canvas class=horizon width=720 height=720></canvas><a href="#orbit">← Back</a><h1>Light and the City</h1>
-<div id=spreadBox><button id=zoomPhoto aria-label="Toggle image zoom"><img id=spread alt=""></button></div>
-<nav><button id=previous aria-label="Previous page">←</button><span id=number aria-live=polite></span><button id=next aria-label="Next page">→</button></nav></div>
-<dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog>
+<div id=folio hidden>
+<canvas class=horizon width=720 height=720></canvas>
+<div class=exHead><a href="#orbit">← Back</a><h1>Light and the City</h1></div>
+<div id=exBody>
+<button id=frame aria-label="View photograph full screen"></button>
+<div id=caption aria-live=polite></div>
+<div id=transport><button id=prevPic aria-label="Previous photograph">←</button><span id=position></span><button id=nextPic aria-label="Next photograph">→</button></div>
+</div>
+<nav id=strip aria-label="Photographs"></nav>
+</div>
+<dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog><dialog id=viewer aria-label="Full screen photograph"><div id=zoomArea></div><nav><button id=prevFull aria-label="Previous photograph">←</button><span></span><button id=nextFull aria-label="Next photograph">→</button></nav><button class=dismiss aria-label="Close">×</button></dialog>
 <script src=../games.js?v=ea19bc94a9114a31></script><script src=../katex.min.js></script><script src=../auto-render.min.js></script>
 <script>
 const q=s=>document.querySelector(s),dlg=q('dialog'),a=q('article')
@@ -454,23 +508,108 @@ function route(first=false){
  if(dlg.open)dlg.close()
  if(first){view=goal;zoom=goal?1:0;level=goal>=2?1:0;pick=Math.max(0,goal-2)}
  if(goal===3){q('input').value='';q('#filters button').click()}
- if(goal===4)page(0)
+ if(viewer.open)viewer.close();if(goal===4)showWork(index<0?0:index)
  scrollTo(0,0);dirty=true
 }
-let pageNo=0
-const photo=q('#spread')
-function page(n){
- pageNo=Math.max(0,Math.min(16,n))
- photo.src='../photography/'+pageNo+'.webp'
- photo.alt=['Light and the City','Contents','The Egret and the Strings','The Vanishing Far Shore','Through Breaks in the Clouds','Between the Buildings','Crossing Supports','A Balance Above the Clouds','Parked After the Rain','The Skyline at My Feet','A Second Sun Among the Trees','A Golden Path','When the Lights Come On','A Colorful Path at Night and Spectral Light','Night’s Gradations','A Crescent Above the Rooftops','Thank You'][pageNo]
- q('#number').textContent=(pageNo+1)+' / 17'
- q('#previous').disabled=!pageNo;q('#next').disabled=pageNo===16
- q('#spreadBox').classList.remove('large');q('#spreadBox').scrollTo(0,0)
+const works=[["The Egret and the Strings", "Forces in a Cable-Stayed Bridge", "Behind the egret, a row of stay cables extends from the pylon to the bridge deck. Each cable is under tension along its own axis; the upward component of the tension supports the deck, while the horizontal component is balanced jointly by the deck, pylon, and other structural elements. In this way, part of the load on the deck is transferred through the cables to the pylon and foundations."], ["The Vanishing Far Shore", "Atmospheric Extinction and Visibility", "The nearby railings are sharply defined, while two distant high-rises almost dissolve into the gray-white sky. Water droplets and particles in the air scatter some of the light from the buildings away from our line of sight, while also scattering ambient light into it. The greater the distance, the smaller the brightness contrast between the buildings and the sky."], ["Through Breaks in the Clouds", "Scattering and Blocking of Light", "The clouds block some of the sunlight, while light passing through the gaps illuminates particles in the air. These particles scatter some of the light into the camera, revealing alternating bright and dark beams. Nearly parallel high in the sky, the beams appear to fan out because of perspective."], ["Between the Buildings", "Central Projection", "The horizontal lines of the buildings on either side draw closer together toward the background. In a camera approximating central projection, objects of equal length subtend smaller visual angles and form shorter projections as their distance from the lens increases. The parallel edges of the floors therefore appear to converge in the distance."], ["Crossing Supports", "Triangular Bracing and Deformation", "Looking up, diagonal braces divide the atrium into triangles. Even when the side lengths of a quadrilateral frame remain unchanged, its angles can still change. Once diagonal braces are added, any lateral shift would require the members to lengthen or shorten, making the frame much harder to deform."], ["A Balance Above the Clouds", "Torque Equilibrium", "The crane's long jib reaches over the construction site, while counterweights are positioned on the shorter side. The torque exerted on the tower by a load equals its weight multiplied by the horizontal moment arm. The farther the same load is suspended from the tower, the greater the overturning torque; the counterweights offset part of it."], ["Parked After the Rain", "Tension in the Spokes", "How can such slender spokes support the weight of an entire bicycle? The spokes are already tensioned when the wheel is assembled. Once the wheel bears a load, the rim at the contact point moves slightly closer to the hub, reducing the tension in the lower spokes. The tensions in different directions no longer cancel out, and the net force acts upward to support the hub."], ["The Skyline at My Feet", "Image Formation by a Plane Mirror", "A thin film of water on the plaza reflects the high-rises beneath our feet. When light reflects off the calm surface, the angle of reflection equals the angle of incidence. Extending the reflected rays backward reveals a virtual image of the rooftops, symmetrically positioned below the water's surface."], ["A Second Sun Among the Trees", "Lens Flare", "An orange-red spot appears beside the tree trunk, some distance from the dazzling sun. When intense light enters the lens, a small portion undergoes multiple reflections between lens elements and other optical surfaces, reaching the sensor along a different path and leaving a ghost image displaced from the sun."], ["A Golden Path", "Reflection from Wave Surfaces", "The setting sun stretches a bright band across the sea. The undulating surface consists of countless small wave facets oriented in different directions; those angled just right reflect sunlight into the camera and sparkle. Bright points at different distances link into a line, as if paving a path from the horizon all the way to the shore."], ["When the Lights Come On", "Rayleigh Scattering and the Sunset Glow", "The streetlights have just come on, yet the clouds above the rooftops still glow orange-red. When the sun is near the horizon, sunlight travels a longer path through the atmosphere. Air molecules scatter shorter-wavelength blue light more readily out of its original direction, leaving predominantly red light to illuminate the clouds and trace their edges in warm hues."], ["A Colorful Path at Night", "Selective Absorption and Reflection of Light", "The same boardwalk appears blue, red, and green under different strips of lighting. The light reaching the camera depends both on the wavelengths emitted by the lamps and on how much of each wavelength the ground reflects. Even when the paving material is unchanged, its colors shift with the illumination."], ["Stretched Light", "Exposure and Relative Motion", "The colored lights become curves of varying lengths in the image. During the exposure, the relative orientation of the camera and the lights changes, causing each light's image to sweep across multiple positions on the sensor. The light received at these positions accumulates in a single photograph, recording the trajectory of the relative motion."], ["Night's Gradations", "Wave Disturbances and Reflections", "The illuminated windows above appear as individual points of light, while their reflections in the lake stretch into vertical lines. Waves continually change the tilt of small patches of the water surface, allowing wave facets at different distances to direct light from the same lamp into the camera. The reflections therefore spread vertically."], ["A Crescent Above the Rooftops", "Phases of the Moon", "Above the rooftops, only a slender crescent is visible. The Moon produces no visible light of its own; the Sun illuminates approximately half of its surface at any time. As the Moon orbits Earth, the fraction of the illuminated half visible to us changes. At this moment, only a small portion of the hemisphere facing Earth is lit by the Sun."]]
+const frame=q('#frame'),strip=q('#strip'),viewer=q('#viewer'),zoomArea=q('#zoomArea')
+const pathFor=(n,kind='photo')=>'../exhibit/'+kind+n+'.webp'
+const fmt=n=>String(n+1).padStart(2,'0')
+const portraitShots=new Set([2,3,6,10,13])
+let index=-1,requested=-1,serial=0
+function transition(node,keys,ms){
+ if(!still.matches)node.animate(keys,{duration:ms,easing:'cubic-bezier(.22,.73,.22,1)'})
 }
-q('#previous').onclick=()=>page(pageNo-1)
-q('#next').onclick=()=>page(pageNo+1)
-q('#zoomPhoto').onclick=()=>q('#spreadBox').classList.toggle('large')
-onkeydown=e=>{if(view===4&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();page(pageNo+(e.key==='ArrowRight'?1:-1))}}
+works.forEach(([name],n)=>{
+ const b=document.createElement('button'),img=new Image()
+ img.alt='';b.setAttribute('aria-label',fmt(n)+' · '+name)
+ b.append(img);b.onclick=()=>showWork(n);strip.append(b)
+})
+function resetZoom(){
+ zoomArea.classList.remove('large');zoomArea.scrollTo(0,0)
+}
+function fullImage(){
+ resetZoom()
+ const img=frame.querySelector('img.current').cloneNode()
+ zoomArea.replaceChildren(img)
+ q('#viewer span').textContent=works[index][0]
+ transition(img,[{opacity:.2,scale:'.975'},{opacity:1,scale:'1'}],430)
+}
+async function showWork(n){
+ n=(n+works.length)%works.length
+ const ticket=++serial,dir=n===0&&index===14?1:n===14&&index===0?-1:n>index?1:-1
+ requested=n
+ if(n===index&&index>=0){q('#position').textContent=fmt(n)+' / 15';return}
+ if(!strip.firstChild.firstChild.src)Array.from(strip.children).forEach((b,i)=>b.firstChild.src=pathFor(i,'thumb'))
+ const img=new Image(),[title,topic,text]=works[n]
+ img.alt=title;img.src=pathFor(n)
+ try{await img.decode()}catch{
+  if(ticket===serial){q('#position').textContent='Image unavailable';requested=index}
+  return
+ }
+ if(ticket!==serial)return
+ const old=frame.querySelector('img.current')
+ index=n
+ frame.replaceChildren(img)
+ if(old&&!still.matches){
+  old.alt='';frame.prepend(old)
+  old.animate([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'}).finished.then(()=>old.remove())
+ }
+ img.className='current'
+ if(old)old.className=''
+ const start=frame.getBoundingClientRect().height
+ frame.classList.toggle('vertical',portraitShots.has(n))
+ const end=frame.getBoundingClientRect().height
+ if(old&&start&&start!==end)transition(frame,[{height:start+'px'},{height:end+'px'}],530)
+ transition(img,[{opacity:0,scale:'.985',translate:dir*14+'px 0'},{opacity:1,scale:'1',translate:'0 0'}],610)
+ const cap=q('#caption')
+ cap.replaceChildren(...[title,topic,text].map((v,i)=>{const el=document.createElement(['h2','h3','p'][i]);el.textContent=v;return el}))
+ transition(cap,[{opacity:0,translate:'0 13px'},{opacity:1,translate:'0 0'}],520)
+ q('#position').textContent=fmt(n)+' / 15'
+ Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
+ const b=strip.children[n]
+ strip.scrollTo({left:b.offsetLeft-strip.offsetLeft-strip.clientWidth/2+b.clientWidth/2,behavior:still.matches?'instant':'smooth'})
+ if(viewer.open)fullImage()
+ else if(view===4&&scrollY>frame.offsetTop)scrollTo({top:0,behavior:still.matches?'instant':'smooth'})
+ const preload=new Image();preload.src=pathFor((n+dir+15)%15)
+}
+function advance(d){showWork(requested+d)}
+q('#prevPic').onclick=q('#prevFull').onclick=()=>advance(-1)
+q('#nextPic').onclick=q('#nextFull').onclick=()=>advance(1)
+frame.onclick=()=>{if(index>=0){viewer.showModal();fullImage()}else showWork(0)}
+q('#viewer .dismiss').onclick=()=>viewer.close()
+function togglePhoto(e){
+ if(e.target.tagName!=='IMG')return
+ const box=e.target.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height
+ if(zoomArea.classList.toggle('large'))zoomArea.scrollTo(x*zoomArea.scrollWidth-box.width/2,y*zoomArea.scrollHeight-zoomArea.clientHeight/2)
+ else resetZoom()
+}
+zoomArea.onclick=togglePhoto
+onkeydown=e=>{
+ if(view!==4||e.altKey||e.metaKey||e.ctrlKey)return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1)}
+}
+for(const surface of [frame,zoomArea]){
+ let origin,ignoreUntil=0
+ surface.addEventListener('click',e=>{
+  if(e.detail&&performance.now()<ignoreUntil){e.stopImmediatePropagation();e.preventDefault()}
+ },true)
+ surface.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true})
+ surface.addEventListener('touchend',e=>{
+  if(!origin)return
+  const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY
+  const tap=Math.hypot(dx,dy)<9
+  const swipe=!surface.classList.contains('large')&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4
+  if(tap||swipe){
+   if(e.cancelable)e.preventDefault()
+   ignoreUntil=performance.now()+450
+   if(swipe)advance(dx<0?1:-1)
+   else if(surface===frame)frame.onclick()
+   else togglePhoto(e.changedTouches[0])
+  }
+  origin=null
+ },{passive:false})
+}
 history.scrollRestoration='manual';onhashchange=()=>route()
 sizeScene();route(true);render();requestAnimationFrame(animate)
 </script></body></html>
