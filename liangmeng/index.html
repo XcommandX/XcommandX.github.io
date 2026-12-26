@@ -1,18 +1,28 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="canonical" href="https://xcommandx.github.io/liangmeng/"><title>LiangmengXie · Games and Notes</title>
 <link rel=stylesheet href=../katex.min.css>
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:auto;width:min(1160px,90%);background:#fff3df;color:#162347;font:16px/1.7 Arial,"Microsoft YaHei",sans-serif;--blue:#143dbc}a,button{color:inherit;text-decoration:none;cursor:pointer}button,input{background:none;border:none;font:inherit}a:hover,button:hover{color:var(--blue)}header,nav,section,aside,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:85px;border-bottom:1px solid}nav{gap:30px;font-size:15px}strong{font: bold 24px Georgia;letter-spacing:-1px}strong i{color:var(--blue);font-size:32px;vertical-align:middle}section{position:relative;padding:80px 0;isolation:isolate}section img{position:absolute;right:-4%;width:64%;z-index:-1;mix-blend-mode:darken}small{font: bold 12px monospace;letter-spacing:2px;color:var(--blue)}small b{color:#df4222}h1{font:normal clamp(56px,7.6vw,108px)/1 Georgia;letter-spacing:-.066em;margin:24px 0;color:var(--blue)}h1 i{color:#df4222}p{margin:0 0 32px;font-size:17px}section a{display:inline-block;padding:10px 22px;background:var(--blue);color:white;border-radius:30px;margin-right:20px}section a:hover{color:white;background:#15234b}section a+a{background:none;color:inherit;padding:6px 0;border-radius:0;border-bottom:1px solid}section a+a:hover{background:none;color:var(--blue)}aside,footer{border-top:1px solid;padding:22px 0}h2{margin:0;font-size:28px}h2 span{font:italic 21px Georgia;color:var(--blue);margin-left:12px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:55px}main img{width:100%;aspect-ratio:1.72;object-fit:cover;border-radius:5px;transition:.25s}main a:hover img{transform:translateY(-5px)}h3{margin:6px 0;font-size:22px}h3 b{float:right;color:var(--blue)}em{font-style:normal;color:#5c5a58;font-size:14px}input{border-bottom:1px solid;width:200px}button{padding:6px 14px;color:inherit}.active{background:var(--blue);color:white!important;border-radius:24px}.row{padding:16px 4px;border-bottom:1px solid #17244a38;gap:15px}.row span{flex:1}.row b{color:var(--blue)}#list{margin:20px 0 50px}dialog{width:min(850px,96%);background:#fffbf3;color:inherit;border:0;padding:0 5%;max-height:90vh}dialog::backdrop{background:#10193199}dialog header{position:sticky;top:0;background:inherit;z-index:2;height:60px}article{white-space:pre-wrap;overflow-wrap:anywhere;padding:25px 0;line-height:2}article a{color:var(--blue);text-decoration:underline}.katex-display{overflow:auto;padding:6px}body:has(dialog[open]){overflow:hidden}
-@media(max-width:800px){section{display:block;padding:35px 0 15px}section img{position:static;width:100%;margin-top:20px}h1{font-size:13.7vw}p{font-size:14px}nav{gap:14px;font-size:14px}strong{font-size:19px}header{height:68px}main{grid-template-columns:1fr}aside{align-items:start;gap:12px;flex-direction:column}input{width:100%}.row em{display:none}h2{font-size:23px}section a{margin-right:10px}small{font-size:11px}dialog header{height:auto;min-height:60px}dialog button{flex:none}}
+*{box-sizing:border-box}html{overflow-x:clip;color-scheme:dark;scroll-behavior:smooth;--gold:#edbc82;--line:#ffffff29}body{margin:auto;width:min(86%,1200px);background:#090e17;color:#f7f1e6;font:16px/1.55 Arial,sans-serif}a,button{color:inherit;text-decoration:none;cursor:pointer}button,input{font:inherit;background:none;border:none;padding:0}a:hover,button:hover,article a,.active{color:var(--gold)}header,nav,aside,footer,.row,#filters,.actions,.archive{display:flex;align-items:center;justify-content:space-between;gap:22px}header{height:84px;border-bottom:1px solid var(--line);font-size:14px}nav{gap:34px}.brand{font:23px Georgia;display:flex;align-items:center;gap:12px}svg{color:var(--gold)}#motion{border:1px solid #ffffff47;border-radius:50%;width:32px;height:32px;font-size:12px}
+#stars{position:absolute;top:0;left:0;width:100%;height:790px;z-index:-1;mask-image:linear-gradient(black 60%,transparent)}section{position:relative;display:flex;align-items:center;min-height:clamp(500px,43vw,620px);isolation:isolate}
+#planet{width:61%;position:absolute;right:-6%;aspect-ratio:1.36;touch-action:pan-y;cursor:grab;z-index:-1;transition:transform .15s}#planet:active{cursor:grabbing}
+small,.label,footer{font:11px/1.6 Consolas,monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}.label:before{content:"";display:inline-block;width:36px;border-top:1px solid;vertical-align:middle;margin-right:14px}
+h1,h2,h3,p{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:clamp(65px,7vw,102px);letter-spacing:-.06em;line-height:1.1;margin:23px 0 18px}p{font-size:clamp(19px,1.76vw,26px);color:#c6cbd4;font-style:italic;max-width:21em}.actions{justify-content:start;margin-top:38px;font-size:14px}.actions a{padding:12px 20px;border:1px solid #ffffff54;border-radius:30px}.actions a:first-child{background:#efc698;color:#17130f;border-color:transparent}.actions a:hover{background:#fff2da;color:#17130f}
+aside,.archive,footer{border-top:1px solid var(--line);padding:28px 0}h2{font-size:clamp(32px,3vw,46px);letter-spacing:-.04em}h2 small{vertical-align:middle;margin-right:22px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-bottom:62px}main a{min-width:0;color:#adb6c4;font-size:14px}img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:10px;transition:.35s;outline:1px solid var(--line)}main a:hover img{transform:translateY(-5px);outline-color:var(--gold)}h3{font-size:25px;color:#fff3df;margin:12px 0 4px;letter-spacing:-.025em}h3 b,.row b{float:right;color:var(--gold);font:20px Arial}.archive{padding:48px 0;background:radial-gradient(ellipse at 72% 100%,#edbc8210,transparent 58%)}.archive span{color:#adb6c4;display:block;margin-top:7px}.archive b{font:32px Georgia;color:var(--gold)}footer{color:#a5afbe}
+[hidden]{display:none!important}#library{min-height:85vh;padding:40px 0}#library h1{font-size:clamp(40px,6vw,76px)}input{border:1px solid #ffffff40;border-radius:8px;padding:13px;width:100%;margin:18px 0}#filters{justify-content:start;margin:8px 0 25px}.row{padding:18px 0;border-top:1px solid var(--line)}.row small{width:124px}.row span{flex:1}.row em{font-size:14px;color:#aab4c4}dialog{width:min(850px,95%);max-height:88dvh;padding:0;background:#faf6ed;color:#162133;border:none;border-radius:12px}dialog::backdrop{background:#03070cce}dialog header{position:sticky;top:0;background:#eee8dc;padding:16px 5%;height:auto;z-index:2}article{padding:5%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}article a,dialog button:hover{color:#925322;text-decoration:underline}.katex-display{overflow:auto}body:has(dialog[open]){overflow:hidden}
+@media(max-width:850px){body{width:90%}section{flex-direction:column;text-align:center;padding:55px 0 15px}#planet{position:relative;right:auto;width:min(100%,520px);margin-top:8px}.actions{justify-content:center;gap:10px;margin-top:26px}.label:before,.row em{display:none}h1{font-size:13vw}main{grid-template-columns:1fr;gap:32px}nav{gap:16px}.brand{font-size:19px;gap:6px}header{height:70px}.actions a{padding:11px 15px}.label,#filters{letter-spacing:0}.row{gap:8px}.row small{font-size:10px;width:100px}#filters{font-size:13px;gap:12px}h2 small{margin-right:10px}.archive{gap:6px}.archive h2{font-size:27px}footer{font-size:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<body>
+<canvas id=stars aria-hidden=true></canvas>
+<header><a class=brand href="#"><svg width="34" height="34" viewBox="-20 -20 40 40" fill="none" stroke="currentColor"><circle r="12"/><ellipse rx="20" ry="5" transform="rotate(-30)"/><circle cx="11" cy="-12" r="2" fill="currentColor"/></svg>Liangmeng Xie</a><nav><a href="#work">Games</a><a href="#notes">Notes</a><button id=motion></button></nav></header>
+<div id=home>
+<section><div><div class=label>Astronomy · Physics · Philosophy</div><h1>Liangmeng Xie</h1><p>If nothing in the universe changed,<br>would time still pass?</p>
+<div class=actions><a href="#work">Explore games　↓</a><a href="#notes">Study notes　↗</a></div></div>
+<canvas id=planet tabindex=0 role=slider aria-label="Ring tilt in degrees" aria-valuemin="-50" aria-valuemax="15" aria-valuenow="-23" title="Drag sideways or use arrow keys to tilt the rings"></canvas></section>
+<aside id=work><h2><small>01 /</small>Games</h2><small id=count></small></aside><main></main>
+<a class=archive href="#notes"><div><small>02 / Study notes</small><h2>Physics &amp; Mathematics</h2><span id=summary></span></div><b>↗</b></a></div>
+<div id=library hidden><a href="#">← Home</a><h1>Physics &amp; Mathematics</h1><input type=search placeholder="Search titles and full text" aria-label="Search notes"><div id=filters></div><div id=list></div></div>
+<footer>© Liangmeng Xie<a href="#top">Back to top ↑</a></footer>
 
-body{width:min(960px,90%);background:#fcfcfb;color:#20232a;--blue:#3054a8}
-header{height:112px;border:0}strong{font:normal clamp(25px,4vw,43px) Georgia;letter-spacing:-.05em}
-aside,footer,.row{border-color:#dedfdf}aside{padding:24px 0 18px}h2{font-size:21px}h3{font-size:18px;font-weight:500}main{gap:20px;margin-bottom:42px}main img{border-radius:8px}em,footer,nav{font-size:14px;color:#666}
-dialog{background:white}input{border-color:#ccc;font-size:14px}.row{padding:13px 0}.row small{font-weight:400}.active{background:#e9eef8;color:#254486!important}button{font-size:14px}
-@media(max-width:650px){header{height:86px}nav{gap:10px;font-size:13px}main{gap:26px}aside{padding:16px 0}}
-dialog header b{line-height:1.25}article{line-height:1.75}#filters{display:flex}#filters button{padding:6px 10px}@media(max-width:480px){.row{gap:8px}.row small{letter-spacing:0;font-size:11px}#filters button{font-size:13px}nav{gap:8px}strong{font-size:22px}}</style>
-<header><strong>LiangmengXie</strong><nav><a href="#work">Games</a><a href="#notes">Notes</a></nav></header>
-<aside id=work><h2>Games</h2></aside><main></main>
-<aside id=notes><h2>Study Notes</h2><input type=search placeholder="Search notes" aria-label="Search notes"></aside><div id=filters></div><div id=list></div><footer>© LiangmengXie<a href="#">Back to top ↑</a></footer>
 <dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog>
 <script src=../games.js?v=ea19bc94a9114a31></script><script src=../katex.min.js></script><script src=../auto-render.min.js></script>
 <script>
@@ -44,4 +54,72 @@ if(!list.children.length)list.textContent='No matching notes'
 }
 for(let c of ['All','Physics','Mathematics']){let b=document.createElement('button');b.textContent=c+' '+notes.filter(n=>c=='All'||n[0]==c).length;b.onclick=()=>{q('.active')?.classList.remove('active');b.className='active';cat=c;show()};q('#filters').append(b)}
 q('input').oninput=show;q('#filters button').click()
-</script></html>
+q('#count').textContent=games.length+' playable worlds'
+q('#summary').textContent=notes.length+' notes · Browse the collection'
+function route(){
+ const lib=location.hash==='#notes'
+ q('#home').hidden=lib;q('#library').hidden=!lib
+ if(dlg.open)dlg.close()
+ if(lib){q('input').value='';q('#filters button').click()}
+ requestAnimationFrame(()=>window.scrollTo(0,location.hash==='#work'?q('#work').offsetTop:0))
+}
+onhashchange=route;route()
+q('footer a').onclick=e=>{e.preventDefault();scrollTo(0,0)}
+const sky=q('#stars'),ctx=sky.getContext('2d'),disk=q('#planet'),pen=disk.getContext('2d')
+let seed=91
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function space(){
+ sky.width=innerWidth*2;sky.height=1580;ctx.scale(2,2)
+ const glow=ctx.createRadialGradient(innerWidth*.74,340,0,innerWidth*.74,340,540)
+ glow.addColorStop(0,'#293440');glow.addColorStop(1,'#090e17');ctx.fillStyle=glow;ctx.fillRect(0,0,innerWidth,790)
+ for(let i=0;i<innerWidth;i++){
+ let x=rand()*innerWidth,y=rand()*790,r=rand()**5*1.2+.25
+ ctx.fillStyle='rgba(238,233,220,'+(rand()*.72+.12)+')'
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()
+ if(i%73===0){ctx.fillRect(x-4,y,8,.6);ctx.fillRect(x,y-5,.6,10)}
+ }
+}
+space();onresize=space
+disk.width=1360;disk.height=1000
+const plate=document.createElement('canvas');plate.width=1360;plate.height=1000
+const c=plate.getContext('2d'),tau=Math.PI*2
+c.translate(680,500);c.rotate(-23*Math.PI/180)
+function rings(front){
+ for(let i=0;i<760;i++){
+ let r=318+i*.327
+ if(r>475&&r<490||r>526&&r<530)continue
+ c.strokeStyle='rgba(255,216,165,'+((.05+rand()*.47)*(r<390?.25:r>540?.34:1))+')'
+ c.lineWidth=1;c.beginPath();c.ellipse(0,0,r,r*.235,0,front?0:Math.PI,front?Math.PI:tau);c.stroke()
+ }
+}
+rings(false)
+let orb=document.createElement('canvas');orb.width=orb.height=540
+let o=orb.getContext('2d'),im=o.createImageData(540,540)
+for(let j=0;j<540;j++)for(let i=0;i<540;i++){
+ let x=(i-270)/269,y=(j-270)/269,z=Math.sqrt(1-x*x-y*y)
+ if(!z)continue
+ let t=(y-.23*z)*270,band=Math.sin(t*.11)*.06+Math.cos(t*.28)*.04+Math.sin(t*1.47)*.025+Math.sin(t*.046)*.09
+ let light=Math.max(0,-x*.54-y*.82+z*.15),v=Math.pow(light,.62)*(1+band)+(rand()-.5)*.17+Math.pow(1-z,4)*.18
+ let k=(j*540+i)*4
+ im.data[k]=17+v*248;im.data[k+1]=23+v*171+v*v*30;im.data[k+2]=33+v*99+v*v*32;im.data[k+3]=255
+}
+o.putImageData(im,0,0);c.drawImage(orb,-270,-270);rings(true)
+let angle=-23,start,base,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0
+function paint(){
+ pen.clearRect(0,0,1360,1000);pen.drawImage(plate,0,0);pen.save();pen.translate(680,500);pen.rotate(-.4014)
+ pen.strokeStyle='#edce9b88';pen.lineWidth=1.4;pen.beginPath();pen.ellipse(0,0,656,338,0,0,tau);pen.stroke()
+ for(let t of [phase+.3,phase+3.87]){
+ pen.beginPath();pen.arc(656*Math.cos(t),338*Math.sin(t),t<phase+1?9:16,0,tau);pen.fillStyle='#ffe6bb';pen.shadowBlur=24;pen.shadowColor='#ffc381';pen.fill()}
+ pen.restore()
+}
+function tilt(v){angle=Math.max(-50,Math.min(15,Math.round(v)));disk.style.transform='rotate('+(angle+23)+'deg)';disk.setAttribute('aria-valuenow',angle)}
+disk.onpointerdown=e=>{start=e.clientX;base=angle;disk.setPointerCapture(e.pointerId)}
+disk.onpointermove=e=>{if(disk.hasPointerCapture(e.pointerId))tilt(base+(e.clientX-start)*.25)}
+disk.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();tilt(angle+(/Right|Up/.test(e.key)?3:-3))}}
+let last=0
+function tick(now){if(!paused&&!q('#home').hidden&&scrollY<800&&now-last>32){phase+=Math.min(now-last,60)*.00012;last=now;paint()}requestAnimationFrame(tick)}
+function control(){let b=q('#motion');b.textContent=paused?'▶':'Ⅱ';b.title=paused?'Resume orbit':'Pause orbit';b.setAttribute('aria-label',b.title)}
+q('#motion').onclick=()=>{paused=!paused;control()}
+control();paint();requestAnimationFrame(tick)
+</script></body></html>
+
