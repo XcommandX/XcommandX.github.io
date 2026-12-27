@@ -126,6 +126,11 @@ body:has(#folio:not([hidden])) #stars{opacity:.42}
 #folio .exHead h1{text-shadow:0 2px 10px #050811}
 @media(max-width:650px){#folio .horizon{opacity:.4;width:36vw;transform:translateY(-34%)}}
 @media(prefers-reduced-motion:reduce){#stars{transition:none}}
+#research{position:fixed;inset:0;background:#090e17}
+#report{display:block;border:0;width:100%;height:100%}
+#hub nav a:nth-child(4):is(:hover,:focus-visible){color:#c8dcf2}
+#hub nav a:nth-child(4):is(:hover,:focus-visible) canvas{filter:brightness(1.14) drop-shadow(0 0 18px #b1ddff52)}
+@media(max-width:650px){#hub nav a:nth-child(n){font-size:clamp(16px,4.8vw,20px)}}
 </style>
 <body>
 <canvas id=stars aria-hidden=true></canvas>
@@ -139,7 +144,7 @@ body:has(#folio:not([hidden])) #stars{opacity:.42}
 <a class=back href="#">← Home</a>
 <nav aria-label="Destinations">
 <a href="#games"><canvas width=720 height=720></canvas><span>Games</span></a>
-<a href="#notes"><canvas width=720 height=720></canvas><span>Notes</span></a><a href="#portfolio"><canvas width=720 height=720></canvas><span>Portfolio</span></a>
+<a href="#notes"><canvas width=720 height=720></canvas><span>Notes</span></a><a href="#portfolio"><canvas width=720 height=720></canvas><span>Portfolio</span></a><a href="#research"><canvas width=720 height=720></canvas><span>Research</span></a>
 </nav></div>
 <canvas id=flight aria-hidden=true hidden></canvas>
 <div id=gamesView hidden><canvas class=horizon width=720 height=720></canvas><a href="#orbit">← Back</a><h1>Games</h1><main></main>
@@ -157,7 +162,7 @@ body:has(#folio:not([hidden])) #stars{opacity:.42}
 </div>
 <nav id=strip aria-label="Photographs"></nav>
 </div>
-<dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog><dialog id=viewer aria-label="Full screen photograph"><div id=zoomArea></div><nav><button id=prevFull aria-label="Previous photograph">←</button><span></span><button id=nextFull aria-label="Next photograph">→</button></nav><button class=dismiss aria-label="Close">×</button></dialog>
+<div id=research hidden><iframe id=report title="GW150914 · Research"></iframe></div><dialog><header><b></b><button onclick="this.closest('dialog').close()">Close ×</button></header><article></article></dialog><dialog id=viewer aria-label="Full screen photograph"><div id=zoomArea></div><nav><button id=prevFull aria-label="Previous photograph">←</button><span></span><button id=nextFull aria-label="Next photograph">→</button></nav><button class=dismiss aria-label="Close">×</button></dialog>
 <script src=../games.js?v=ea19bc94a9114a31></script><script src=../katex.min.js></script><script src=../auto-render.min.js></script>
 <script>
 const q=s=>document.querySelector(s),dlg=q('dialog'),a=q('article')
@@ -303,9 +308,24 @@ function sphere(canvas,ice){
   tex[i+2]=ice?121+land*(sand*22-50)+h*54:44*m+40*sand
   for(let k=0;k<3;k++)tex[i+k]=tex[i+k]*(1-pole)+239*pole+rough
   tex[i+3]=255*cloud*(ice?.96:.21)
+  if(ice===3){
+   const rock=65+82*h+62*w+rough*2+28*Math.sin(f*13)
+   tex[i]=rock;tex[i+1]=rock*1.03;tex[i+2]=rock*1.09;tex[i+3]=0
+  }
   if(ice===2){
    const swirl=terrain(u*.4,v*2.8+2*f)
    tex[i]=176+110*swirl;tex[i+1]=96+150*swirl;tex[i+2]=30+195*swirl;tex[i+3]=110*w
+  }
+ }
+ if(ice===3){
+  for(let k=0;k<1350;k++){
+   const x=rand()*1024,y=rand()*512,r=1+rand()**6*15
+   for(let j=Math.max(0,Math.floor(y-r*1.3));j<Math.min(512,y+r*1.3);j++)
+    for(let i=Math.floor(x-r*1.3);i<x+r*1.3;i++){
+     const d=Math.hypot(i-x,j-y)/r
+     const v=d<1?-26+46*(j-y)/r:Math.max(0,1-(d-1)*5)*48
+     for(let l=0;l<3;l++)tex[(j*1024+(i&1023))*4+l]+=v
+    }
   }
  }
  const im=g.createImageData(496,496),data=im.data
@@ -321,16 +341,16 @@ function sphere(canvas,ice){
   samples[n++]=(Math.atan2(a,z)/tau+.5)*N
   samples[n++]=x;samples[n++]=y;samples[n++]=z;samples[n++]=(1-z)**3;samples[n++]=0
  }
- const color=ice===2?'255,205,130':ice?'107,198,255':'255,138,73'
+ const color=ice===3?'175,196,225':ice===2?'255,205,130':ice?'107,198,255':'255,138,73'
  let halo=g.createRadialGradient(360,360,r-1,360,360,351)
  for(const [pos,alpha] of [[0,.64],[.075,.2],[.38,.06],[1,0]])halo.addColorStop(pos,'rgba('+color+','+alpha+')')
  g.fillStyle=halo;g.fillRect(0,0,720,720);data.set(g.getImageData(112,112,496,496).data)
- const rim=ice===2?[255,215,150]:ice?[90,179,255]:[255,158,70]
- const header=document.querySelectorAll('.horizon')[ice].getContext('2d')
+ const rim=ice===3?[150,169,200]:ice===2?[255,215,150]:ice?[90,179,255]:[255,158,70]
+ const header=document.querySelectorAll('.horizon')[ice]?.getContext('2d')
  let turn=ice?260:610,rate=1
  return function render(dt){
   rate+=(canvas.parentElement.matches(':hover')?2.3-rate:1-rate)*.12
-  turn+=dt*[.009,.011,-.006][ice]*rate;turn=(turn+1024)%1024
+  turn+=dt*[.009,.011,-.006,.007][ice]*rate;turn=(turn+1024)%1024
   const lx=-Math.cos(sunAngles[ice])*.85,ly=-Math.sin(sunAngles[ice])*.85
   for(let j=0;j<n;j+=8){
    const i=samples[j],row=samples[j+1],u=samples[j+2]+turn
@@ -345,10 +365,10 @@ function sphere(canvas,ice){
    data[i+3]=255
   }
   g.putImageData(im,112,112)
-  if(!canvas.dataset.ready||level>.5){header.clearRect(0,0,720,720);header.drawImage(canvas,0,0);canvas.dataset.ready="1"}
+  if(header&&(!canvas.dataset.ready||level>.5)){header.clearRect(0,0,720,720);header.drawImage(canvas,0,0);canvas.dataset.ready="1"}
  }
 }
-let sunAngles=[2.76,-.59,.97]
+let sunAngles=[2.76,-.39,1.15,-1.96]
 const globes=worlds.map(sphere)
 globes.forEach(draw=>draw(0))
 const mist=document.createElement('canvas')
@@ -373,7 +393,7 @@ giant.width=giant.height=400
  }
  g.putImageData(im,0,0)
 }
-const pages=['home','hub','gamesView','library','folio'].map(id=>q('#'+id))
+const pages=['home','hub','gamesView','library','folio','research'].map(id=>q('#'+id))
 const links=worlds.map(w=>w.parentElement)
 const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t)
 const frameCanvas=q('#solar'),ctx2=frameCanvas.getContext('2d')
@@ -389,7 +409,7 @@ function sizeScene(){
  space();dirty=true
 }
 onresize=sizeScene
-const at=(i,t)=>[2.76,-.59,.97][i]+t*.016+[.16,-.16,.25][i]*Math.sin(t*[.03,.045,.053][i])
+const at=(i,t)=>[2.76,-.39,1.15,-1.96][i]+t*.016+[.095,-.10,.11,-.09][i]*Math.sin(t*[.03,.045,.053,.062][i])
 function layout(){
  const w=innerWidth,h=innerHeight,m=Math.min(w,h),mobile=w<700&&w<h
  const p=ease(zoom),z=1/(1+8*(1-p)),u=(z-1/9)*1.125
@@ -418,8 +438,8 @@ function layout(){
   c.drawImage(giant,sx+Math.cos(j)*radius*1.53-jr,sy+Math.sin(j)*radius*.94-jr,jr*2,jr*2)
  }
  const positions=worlds.map((el,i)=>{
-  const a=at(i,time),r=[1,.81,.54][i],x=sx+A*r*Math.cos(a),y=sy+B*r*Math.sin(a)
-  const size=mix(m*[.027,.033,.024][i],Math.min(m*(mobile?.369:.315),w*.29+h*.074)*[1,.97,.84][i],u)
+  const a=at(i,time),r=[1,.86,.72,.56][i],x=sx+A*r*Math.cos(a),y=sy+B*r*Math.sin(a)
+  const size=mix(m*[.027,.033,.024,.019][i],Math.min(m*(mobile?.369:.315),w*.29+h*.074)*[.95,.94,.81,.72][i],u)
   sunAngles[i]=Math.atan2(y-sy,x-sx)
   orbit(A*r,B*r,.12+.08*u)
   return {x,y,size}
@@ -451,7 +471,7 @@ function clouds(pos){
  }
  const alpha=ease(clamp((p-.37)/.29))*(1-ease(clamp((p-.71)/.29)))
  if(alpha>0){
-  air.fillStyle='rgba('+['228,148,97','113,180,225','224,187,128'][pick]+','+alpha+')';air.fillRect(0,0,w,h)
+  air.fillStyle='rgba('+['228,148,97','113,180,225','224,187,128','157,174,199'][pick]+','+alpha+')';air.fillRect(0,0,w,h)
   for(let i=0;i<3;i++){
    const a=clamp((p-.4-i*.068)/.42),size=R*(1+2.5*a*a)
    air.globalAlpha=Math.sin(a*Math.PI)**2*.85
@@ -470,7 +490,7 @@ function render(){
  hub.style.opacity=1-ease(clamp(level/.46))
  frameCanvas.style.opacity=hub.style.opacity
  hazeCanvas.hidden=level===0||level===1
- for(let i=2;i<5;i++){
+ for(let i=2;i<pages.length;i++){
   pages[i].hidden=!inside||i!==pick+2
   pages[i].inert=level!==1
  }
@@ -486,7 +506,7 @@ function animate(now){
  if(now-spinLast>55&&!quiet){
   const s=Math.min(170,now-spinLast);spinLast=now
   if(zoom<.8){phase+=s*.00012;gas(time);paint()}
-  for(let i=0;i<3;i++)if(level<.69||level>0&&i===pick)globes[i](s)
+  for(let i=0;i<globes.length;i++)if(level<.69||level>0&&i===pick)globes[i](s)
  }
  if(goal!==view||dirty||(!quiet&&level<1)){
   const step=quiet?2:dt
@@ -498,15 +518,16 @@ function animate(now){
   const changed=done&&view!==goal
   view=done?goal:-1
   render();dirty=false
-  if(changed)pages[goal].querySelector('a').focus({preventScroll:true})
+  if(changed)pages[goal].querySelector('a,iframe').focus({preventScroll:true})
  }
  requestAnimationFrame(animate)
 }
 function route(first=false){
- const idx=['','orbit','games','notes','portfolio'].indexOf(location.hash.slice(1))
+ const idx=['','orbit','games','notes','portfolio','research'].indexOf(location.hash.slice(1))
  goal=idx<0?(location.hash==='#work'?2:0):idx
  if(dlg.open)dlg.close()
  if(first){view=goal;zoom=goal?1:0;level=goal>=2?1:0;pick=Math.max(0,goal-2)}
+ if(goal===5&&!q('#report').getAttribute('src'))q('#report').src='../research.html'
  if(goal===3){q('input').value='';q('#filters button').click()}
  if(viewer.open)viewer.close();if(goal===4)showWork(index<0?0:index)
  scrollTo(0,0);dirty=true
